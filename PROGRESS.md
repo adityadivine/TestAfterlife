@@ -1,16 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M05 — Assertion archaeology (complete, opening PR)
-- **Current Branch:** `feat/m05-assertion-archaeology`
+- **Current Milestone:** M06 — Test graveyard and deletion context (complete, opening PR)
+- **Current Branch:** `feat/m06-test-graveyard`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `7032a93` (`origin/main`, M04 squash merge #5)
+- **Latest Known Remote Commit:** `9730c3c` (`origin/main`, M05 squash merge #6)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M04
+- **CI Status:** Green on M05
 
 ## Completed Work
-- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`), M04 (`#5`) squash merged to `main`.
-- M05: Conservative assertion archaeology (`assertions/analyzer.py`) covering exact equivalence, numeric intervals, collection length, string containment, exception hierarchy, JS loose-vs-strict incomparability, added/removed/unknown.
-- M05: Unit tests (`tests/unit/test_assertions.py`).
+- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`), M04 (`#5`), M05 (`#6`) squash merged to `main`.
+- M06: Test graveyard (`deletion/graveyard.py`), documentary deletion context classifier (generic cleanup messages do not establish redundancy), disablement observatory (platform-specific skip flag), snapshot history index.
+- M06: Unit tests (`tests/unit/test_graveyard.py`).
 
 ## Remaining Work (M00)
 - Complete architecture, contracts, security, algorithm, experiment, and release checklist docs.
