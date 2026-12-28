@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/adityadivine/TestAfterlife/contracts/repository-v1.json",
+  "title": "Repository v1",
+  "type": "object",
+  "required": ["schema_version", "id", "name", "source_type", "location", "created_at"],
+  "properties": {
+    "schema_version": { "const": "v1" },
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "source_type": { "enum": ["local", "github", "remote", "synthetic"] },
+    "location": { "type": "string", "minLength": 1 },
+    "default_branch": { "type": "string" },
+    "history_scope": { "enum": ["first_parent", "full", "branch", "tag", "range"] },
+    "created_at": { "type": "string" },
+    "is_synthetic": { "type": "boolean" }
+  }
+}

@@ -1,18 +1,19 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M00 — Research and architecture
-- **Current Branch:** `docs/m00-research-and-architecture`
-- **Latest Local Commit:** (uncommitted — initial M00 docs in progress)
-- **Latest Known Remote Commit:** `ee44b10734a17705861eb10fc94ee6cca31a1ee4` (`origin/main`)
+- **Current Milestone:** M01 — Monorepo foundation (complete, opening PR)
+- **Current Branch:** `feat/m01-monorepo-foundation`
+- **Latest Local Commit:** (pending commit)
+- **Latest Known Remote Commit:** `f8c68ce` (`origin/main`, M00 squash merge #1)
 - **Open Pull Requests:** None
-- **CI Status:** No workflows configured yet (planned in M01)
+- **CI Status:** Configured in `.github/workflows/ci.yml`
 
 ## Completed Work
-- Initialized local Git repo linked to `https://github.com/adityadivine/TestAfterlife.git`.
-- Audited local toolchain: `git` 2.49.0, `gh` (authenticated as `adityadivine`), `python` 3.13.3, `uv` 0.12.3, `node` v22.15.0, `npm`, `docker` 29.10.2. (`pnpm` and `podman` not installed globally; using `npm` workspaces or checking `corepack` in M01.)
-- Conducted prior-art research across empirical test deletion, test transplantation, test evolution, mutation testing, repository mining, and bug benchmarks.
-- Created `docs/m00-research-and-architecture` branch from `main`.
-- Authored `RESEARCH.md`, `AGENTS.md`, `PLAN.md`, `PROGRESS.md`, `docs/IMPLEMENTATION_TASKS.md`.
+- M00 squash merged (`#1`): prior-art research, architecture, ADRs, threat model, execution isolation, contracts, algorithms, experiment protocol, release checklist.
+- M01: Monorepo root (`package.json` npm workspaces, `.gitignore`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`).
+- M01: Python engine (`engine/pyproject.toml`, `uv.lock`, canonical Pydantic contracts, `testafterlife` CLI with `version` and `doctor`, unit tests).
+- M01: Shared contracts (`packages/contracts/` schemas, examples, Zod TypeScript package + validation test).
+- M01: Frontend shell (`apps/web/` React + TypeScript + Vite + Vitest).
+- M01: GitHub Actions CI (`.github/workflows/ci.yml`) and PR template.
 
 ## Remaining Work (M00)
 - Complete architecture, contracts, security, algorithm, experiment, and release checklist docs.
