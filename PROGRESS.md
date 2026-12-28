@@ -1,16 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M06 — Test graveyard and deletion context (complete, opening PR)
-- **Current Branch:** `feat/m06-test-graveyard`
+- **Current Milestone:** M07 — Replacement detection (complete, opening PR)
+- **Current Branch:** `feat/m07-replacement-detection`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `9730c3c` (`origin/main`, M05 squash merge #6)
+- **Latest Known Remote Commit:** `2fb1fd3` (`origin/main`, M06 squash merge #7)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M05
+- **CI Status:** Green on M06
 
 ## Completed Work
-- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`), M04 (`#5`), M05 (`#6`) squash merged to `main`.
-- M06: Test graveyard (`deletion/graveyard.py`), documentary deletion context classifier (generic cleanup messages do not establish redundancy), disablement observatory (platform-specific skip flag), snapshot history index.
-- M06: Unit tests (`tests/unit/test_graveyard.py`).
+- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`), M04 (`#5`), M05 (`#6`), M06 (`#7`) squash merged to `main`.
+- M07: Multi-signal replacement detector (`replacements/detector.py`) covering documented replacements, exact structural matches, strong/partial heuristic candidates, and no-candidate handling without claiming semantic equivalence.
+- M07: Unit tests (`tests/unit/test_replacements.py`).
 
 ## Remaining Work (M00)
 - Complete architecture, contracts, security, algorithm, experiment, and release checklist docs.
