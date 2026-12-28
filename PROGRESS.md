@@ -1,16 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M04 — Historical test genealogy (complete, opening PR)
-- **Current Branch:** `feat/m04-test-genealogy`
+- **Current Milestone:** M05 — Assertion archaeology (complete, opening PR)
+- **Current Branch:** `feat/m05-assertion-archaeology`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `8cd3243` (`origin/main`, M03 squash merge #4)
+- **Latest Known Remote Commit:** `7032a93` (`origin/main`, M04 squash merge #5)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M03
+- **CI Status:** Green on M04
 
 ## Completed Work
-- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`) squash merged to `main`.
-- M04: Deterministic multi-signal test genealogy engine (`genealogy/service.py`) supporting exact matches, Git file renames, normalized digest renames/moves, splits, disable/reenable, assertion added/removed, deletions, reintroductions, and ambiguity preservation.
-- M04: Unit tests (`tests/unit/test_genealogy.py`).
+- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`), M04 (`#5`) squash merged to `main`.
+- M05: Conservative assertion archaeology (`assertions/analyzer.py`) covering exact equivalence, numeric intervals, collection length, string containment, exception hierarchy, JS loose-vs-strict incomparability, added/removed/unknown.
+- M05: Unit tests (`tests/unit/test_assertions.py`).
 
 ## Remaining Work (M00)
 - Complete architecture, contracts, security, algorithm, experiment, and release checklist docs.
