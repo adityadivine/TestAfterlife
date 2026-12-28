@@ -1,16 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M11 — Behavioural survival matrix (complete, opening PR)
-- **Current Branch:** `feat/m11-survival-matrix`
+- **Current Milestone:** M12 — Lost regression protection analysis (complete, opening PR)
+- **Current Branch:** `feat/m12-lost-protection-analysis`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `82ea7c7` (`origin/main`, M10 squash merge #11)
+- **Latest Known Remote Commit:** `b3b244b` (`origin/main`, M11 #12 + GitHub Pages #13)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M10
+- **CI Status:** Green on M11 + Pages workflow live on `main`
 
 ## Completed Work
-- M00 (`#1`) through M10 (`#11`) squash merged to `main`.
-- M11: Behavioural survival matrix (`survival/matrix.py`) with non-interpolated untested cells and non-monotonic transition localization.
-- M11: Unit tests (`tests/unit/test_survival.py`).
+- M00 (`#1`) through M11 (`#12`) + GitHub Pages workflow (`#13`) squash merged to `main`.
+- M12: Coverage differential analyzer (`coverage/delta.py`) with revision guard and bounded mutation delta analyzer (`mutation/delta.py`).
+- M12: Unit tests (`tests/unit/test_protection.py`).
 
 ## Remaining Work
 - M11–M15: Survival matrix, lost protection analysis, restoration recommendations, SQLite/CAS storage & contract parity, loopback FastAPI + SSE.
