@@ -1,19 +1,18 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M01 — Monorepo foundation (complete, opening PR)
-- **Current Branch:** `feat/m01-monorepo-foundation`
+- **Current Milestone:** M02 — Repository history engine (complete, opening PR)
+- **Current Branch:** `feat/m02-repository-history`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `f8c68ce` (`origin/main`, M00 squash merge #1)
+- **Latest Known Remote Commit:** `733d0ec` (`origin/main`, M01 squash merge #2)
 - **Open Pull Requests:** None
-- **CI Status:** Configured in `.github/workflows/ci.yml`
+- **CI Status:** Configured & green on M01
 
 ## Completed Work
 - M00 squash merged (`#1`): prior-art research, architecture, ADRs, threat model, execution isolation, contracts, algorithms, experiment protocol, release checklist.
-- M01: Monorepo root (`package.json` npm workspaces, `.gitignore`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`).
-- M01: Python engine (`engine/pyproject.toml`, `uv.lock`, canonical Pydantic contracts, `testafterlife` CLI with `version` and `doctor`, unit tests).
-- M01: Shared contracts (`packages/contracts/` schemas, examples, Zod TypeScript package + validation test).
-- M01: Frontend shell (`apps/web/` React + TypeScript + Vite + Vitest).
-- M01: GitHub Actions CI (`.github/workflows/ci.yml`) and PR template.
+- M01 squash merged (`#2`): monorepo foundation, `engine/`, `packages/contracts/`, `apps/web/`, CLI, CI.
+- M02: Hardened Git runner (`git/runner.py`) with disabled hooks/filters/diff/creds, option & path traversal rejection, timeouts, zero working-tree mutation.
+- M02: History service (`history/service.py`, `history/models.py`) with bounded traversal (`first_parent`, `full`, `branch`, `tag`, `range`), rename detection, shallow clone detection, exact historical file retrieval, commit graph (`networkx`).
+- M02: Real Git integration tests (`tests/integration/test_git_history.py`).
 
 ## Remaining Work (M00)
 - Complete architecture, contracts, security, algorithm, experiment, and release checklist docs.
