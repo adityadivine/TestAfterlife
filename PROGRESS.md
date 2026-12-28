@@ -1,17 +1,17 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M08 — Historical test reconstruction (complete, opening PR)
-- **Current Branch:** `feat/m08-test-reconstruction`
+- **Current Milestone:** M09 — Isolated execution engine (complete, opening PR)
+- **Current Branch:** `feat/m09-isolated-execution`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `18a5efc` (`origin/main`, M07 squash merge #8)
+- **Latest Known Remote Commit:** `1e6d13c` (`origin/main`, M08 squash merge #9)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M07
+- **CI Status:** Green on M08
 
 ## Completed Work
-- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`), M04 (`#5`), M05 (`#6`), M06 (`#7`), M07 (`#8`) squash merged to `main`.
-- M08: Immutable historical test reconstruction (`transplantation/reconstruct.py`) recovering test source, `conftest.py`, local imported helpers, missing components, and source licensing note directly from Git commits.
-- M08: Static compatibility analyzer (`compatibility/analyzer.py`) detecting `COMPATIBLE`, `MISSING_DEPENDENCIES`, `TARGET_API_REMOVED`, and `SOURCE_INCOMPLETE`.
-- M08: Real Git integration test (`tests/integration/test_reconstruction.py`).
+- M00 (`#1`) through M08 (`#9`) squash merged to `main`.
+- M09: Fail-closed Docker/Podman preflight and hardened command builder (`isolation/preflight.py`).
+- M09: Approval-gated isolated experiment runner (`isolation/runner.py`) enforcing SHA-256 `plan_digest`, rejecting AI approvals, forbidden mounts, and network enabling, never falling back to host execution.
+- M09: Security regression tests (`tests/security/test_isolation.py`).
 
 ## Remaining Work (M00)
 - Complete architecture, contracts, security, algorithm, experiment, and release checklist docs.
