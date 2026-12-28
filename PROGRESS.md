@@ -1,16 +1,17 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M07 — Replacement detection (complete, opening PR)
-- **Current Branch:** `feat/m07-replacement-detection`
+- **Current Milestone:** M08 — Historical test reconstruction (complete, opening PR)
+- **Current Branch:** `feat/m08-test-reconstruction`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `2fb1fd3` (`origin/main`, M06 squash merge #7)
+- **Latest Known Remote Commit:** `18a5efc` (`origin/main`, M07 squash merge #8)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M06
+- **CI Status:** Green on M07
 
 ## Completed Work
-- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`), M04 (`#5`), M05 (`#6`), M06 (`#7`) squash merged to `main`.
-- M07: Multi-signal replacement detector (`replacements/detector.py`) covering documented replacements, exact structural matches, strong/partial heuristic candidates, and no-candidate handling without claiming semantic equivalence.
-- M07: Unit tests (`tests/unit/test_replacements.py`).
+- M00 (`#1`), M01 (`#2`), M02 (`#3`), M03 (`#4`), M04 (`#5`), M05 (`#6`), M06 (`#7`), M07 (`#8`) squash merged to `main`.
+- M08: Immutable historical test reconstruction (`transplantation/reconstruct.py`) recovering test source, `conftest.py`, local imported helpers, missing components, and source licensing note directly from Git commits.
+- M08: Static compatibility analyzer (`compatibility/analyzer.py`) detecting `COMPATIBLE`, `MISSING_DEPENDENCIES`, `TARGET_API_REMOVED`, and `SOURCE_INCOMPLETE`.
+- M08: Real Git integration test (`tests/integration/test_reconstruction.py`).
 
 ## Remaining Work (M00)
 - Complete architecture, contracts, security, algorithm, experiment, and release checklist docs.

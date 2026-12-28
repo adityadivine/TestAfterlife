@@ -1,0 +1,1 @@
+"""Static compatibility analysis package."""
