@@ -1,18 +1,19 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M02 — Repository history engine (complete, opening PR)
-- **Current Branch:** `feat/m02-repository-history`
+- **Current Milestone:** M03 — Framework detection and test discovery (complete, opening PR)
+- **Current Branch:** `feat/m03-framework-discovery`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `733d0ec` (`origin/main`, M01 squash merge #2)
+- **Latest Known Remote Commit:** `a526978` (`origin/main`, M02 squash merge #3)
 - **Open Pull Requests:** None
-- **CI Status:** Configured & green on M01
+- **CI Status:** Green on M02
 
 ## Completed Work
-- M00 squash merged (`#1`): prior-art research, architecture, ADRs, threat model, execution isolation, contracts, algorithms, experiment protocol, release checklist.
+- M00 squash merged (`#1`): research, architecture, ADRs, threat model, contracts, algorithms, experiment protocol.
 - M01 squash merged (`#2`): monorepo foundation, `engine/`, `packages/contracts/`, `apps/web/`, CLI, CI.
-- M02: Hardened Git runner (`git/runner.py`) with disabled hooks/filters/diff/creds, option & path traversal rejection, timeouts, zero working-tree mutation.
-- M02: History service (`history/service.py`, `history/models.py`) with bounded traversal (`first_parent`, `full`, `branch`, `tag`, `range`), rename detection, shallow clone detection, exact historical file retrieval, commit graph (`networkx`).
-- M02: Real Git integration tests (`tests/integration/test_git_history.py`).
+- M02 squash merged (`#3`): hardened Git runner and bounded merge-aware history engine.
+- M03: Python AST adapter (`pytest`, `unittest`, parameterized, skip/skipif/xfail, dynamic_unresolved flags, assertion & symbol extraction).
+- M03: JS/TS structured adapter (`jest`, `vitest`, `node:test`, `.each/.skip/.todo`, snapshots, nested-paren assertion extraction).
+- M03: Content-digest `DiscoveryCache` and candidate file filter.
 
 ## Remaining Work (M00)
 - Complete architecture, contracts, security, algorithm, experiment, and release checklist docs.
