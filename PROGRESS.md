@@ -1,17 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M14 — Storage and reproducibility (complete, opening PR)
-- **Current Branch:** `feat/m14-storage-and-contracts`
+- **Current Milestone:** M15 — Local API and job management (complete, opening PR)
+- **Current Branch:** `feat/m15-local-api`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `8796ecd` (`origin/main`, M13 squash merge #15)
+- **Latest Known Remote Commit:** `642d040` (`origin/main`, M14 squash merge #16)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M13
+- **CI Status:** Green on M14
 
 ## Completed Work
-- M00 (`#1`) through M13 (`#15`) squash merged to `main` (including GitHub Pages `#13`).
-- M14: Content-addressed store (`storage/cas.py`) with SHA-256 deduplication, byte quota, and read-time integrity verification.
-- M14: SQLite persistence (`storage/sqlite_store.py`) with schema migrations, foreign keys, WAL mode, transactional writes, and strict `InvestigationBundle` JSON import validation.
-- M14: Unit tests (`tests/unit/test_storage.py`).
+- M00 (`#1`) through M14 (`#16`) squash merged to `main` (including GitHub Pages `#13`).
+- M15: Loopback-only FastAPI server (`api/app.py`) with ephemeral Bearer token auth, `Host` header DNS rebinding guard, strict CORS, CRUD for repositories/investigations/evidence, job cancel, and SSE stream with sequence IDs.
+- M15: Integration & security tests (`tests/integration/test_api.py`).
 
 ## Remaining Work
 - M11–M15: Survival matrix, lost protection analysis, restoration recommendations, SQLite/CAS storage & contract parity, loopback FastAPI + SSE.
