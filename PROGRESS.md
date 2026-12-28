@@ -1,17 +1,17 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M13 — Restoration recommendations & reports (complete, opening PR)
-- **Current Branch:** `feat/m13-restoration-recommendations`
+- **Current Milestone:** M14 — Storage and reproducibility (complete, opening PR)
+- **Current Branch:** `feat/m14-storage-and-contracts`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `3b2f2cf` (`origin/main`, M12 squash merge #14)
+- **Latest Known Remote Commit:** `8796ecd` (`origin/main`, M13 squash merge #15)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M12
+- **CI Status:** Green on M13
 
 ## Completed Work
-- M00 (`#1`) through M12 (`#14`) + GitHub Pages (`#13`) squash merged to `main`.
-- M13: Transparent rule-based recommendation engine (`recommendations/engine.py`).
-- M13: Safe exporters (`reports/exporters.py`) with unified diff patch provenance headers, CSV formula-injection neutralization, and HTML XSS escaping + strict CSP.
-- M13: Unit tests (`tests/unit/test_recommendations_and_reports.py`).
+- M00 (`#1`) through M13 (`#15`) squash merged to `main` (including GitHub Pages `#13`).
+- M14: Content-addressed store (`storage/cas.py`) with SHA-256 deduplication, byte quota, and read-time integrity verification.
+- M14: SQLite persistence (`storage/sqlite_store.py`) with schema migrations, foreign keys, WAL mode, transactional writes, and strict `InvestigationBundle` JSON import validation.
+- M14: Unit tests (`tests/unit/test_storage.py`).
 
 ## Remaining Work
 - M11–M15: Survival matrix, lost protection analysis, restoration recommendations, SQLite/CAS storage & contract parity, loopback FastAPI + SSE.
