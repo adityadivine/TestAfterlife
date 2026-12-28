@@ -1,24 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M10 — Historical test resurrection (complete, opening PR)
-- **Current Branch:** `feat/m10-resurrection-engine`
+- **Current Milestone:** M11 — Behavioural survival matrix (complete, opening PR)
+- **Current Branch:** `feat/m11-survival-matrix`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `eedaaa0` (`origin/main`, M09 squash merge #10)
+- **Latest Known Remote Commit:** `82ea7c7` (`origin/main`, M10 squash merge #11)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M09
+- **CI Status:** Green on M10
 
 ## Completed Work
-- M00 (`#1`): Prior-art research, architecture, ADRs, threat model, execution isolation, contracts, algorithms, experiment protocol, release checklist.
-- M01 (`#2`): Monorepo foundation (`engine/`, `packages/contracts/`, `apps/web/`), CLI, CI.
-- M02 (`#3`): Hardened Git runner and bounded merge-aware history engine.
-- M03 (`#4`): Python (`pytest`/`unittest`) and JS/TS (`jest`/`vitest`/`node:test`) discovery adapters + digest cache.
-- M04 (`#5`): Deterministic multi-signal historical test genealogy engine.
-- M05 (`#6`): Conservative assertion archaeology and strength classification.
-- M06 (`#7`): Test graveyard, documentary deletion context, disablement observatory, snapshot history.
-- M07 (`#8`): Multi-signal replacement candidate detection.
-- M08 (`#9`): Immutable historical test reconstruction and static compatibility analyzer.
-- M09 (`#10`): Fail-closed Docker/Podman isolated execution engine and approval enforcement.
-- M10: Transplantation modes (`EXACT`, `MECHANICAL`, approval-gated `ASSISTED`), sealed `ExperimentPlan` builder, and baseline outcome classifier.
+- M00 (`#1`) through M10 (`#11`) squash merged to `main`.
+- M11: Behavioural survival matrix (`survival/matrix.py`) with non-interpolated untested cells and non-monotonic transition localization.
+- M11: Unit tests (`tests/unit/test_survival.py`).
 
 ## Remaining Work
 - M11–M15: Survival matrix, lost protection analysis, restoration recommendations, SQLite/CAS storage & contract parity, loopback FastAPI + SSE.
