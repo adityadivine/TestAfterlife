@@ -64,7 +64,7 @@ describe("TestAfterlife Product Experience", () => {
     render(<App />);
     fireEvent.click(screen.getAllByRole("link", { name: "About" })[0]);
     expect(screen.getByRole("heading", { name: "About TestAfterlife" })).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("link", { name: "Contact" })[0]);
+    fireEvent.click(screen.getAllByRole("link", { name: "Contact us" })[0]);
     expect(screen.getByRole("heading", { name: "Contact us" })).toBeInTheDocument();
     expect(screen.getByLabelText("Contact email form")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "linkedin.com/in/adityadivine" })).toBeInTheDocument();
