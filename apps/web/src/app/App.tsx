@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { HashRouter, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
 import {
@@ -1250,6 +1250,9 @@ function SettingsPage({ theme, toggleTheme }: { theme: "light" | "dark"; toggleT
           <button type="button" className="btn-secondary" onClick={toggleTheme}>
             Theme: {theme === "light" ? "Light" : "Dark"}
           </button>
+          <p className="meta-text" style={{ marginTop: "0.5rem" }}>
+            Press <code className="mono">Ctrl+B</code> (or <code className="mono">⌘+B</code>) anywhere to toggle.
+          </p>
         </section>
         <section>
           <h2 style={{ fontSize: "17px", fontWeight: 600, margin: "0 0 0.5rem" }}>Local engine CLI</h2>
@@ -1326,11 +1329,35 @@ function WorkspaceShell({
 
 export function App() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const toggleTheme = () => {
-    const next = theme === "light" ? "dark" : "light";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-  };
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "b") {
+        const target = event.target as HTMLElement | null;
+        if (
+          target &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT" ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        toggleTheme();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toggleTheme]);
+
   const demo = SYNTHETIC_DEMO;
 
   return (
