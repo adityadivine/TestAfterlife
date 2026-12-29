@@ -133,6 +133,23 @@ def compare_assertions(
     b_expr = before.expression.strip()
     a_expr = after.expression.strip()
 
+    # Conservative guard: NaN / math.isnan / floating-point approx tolerances are never
+    # treated as simple ordered numeric intervals.
+    lower_b = b_expr.lower()
+    lower_a = a_expr.lower()
+    if any(tok in lower_b or tok in lower_a for tok in ("nan", "isclose", "pytest.approx")):
+        return AssertionComparison(
+            before_expression=b_expr,
+            after_expression=a_expr,
+            classification=AssertionStrengthClass.INCOMPARABLE,
+            epistemic_class=EpistemicClass.DETERMINISTIC_FINDING,
+            rationale=(
+                "NaN and floating-point approximate tolerance assertions are excluded from "
+                "ordered interval implication."
+            ),
+            domain="floating_point_semantics",
+        )
+
     # Exact textual equivalence within the same language.
     if before.language == after.language and re.sub(r"\s+", " ", b_expr) == re.sub(
         r"\s+", " ", a_expr

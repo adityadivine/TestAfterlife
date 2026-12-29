@@ -74,3 +74,10 @@ def test_removed_added_and_unknown() -> None:
         compare_assertions(_a("custom_pred(a)"), _a("other_pred(a)")).classification
         == AssertionStrengthClass.UNKNOWN
     )
+
+
+def test_nan_and_approx_float_assertions_are_incomparable() -> None:
+    nan_cmp = compare_assertions(_a("x == float('nan')"), _a("x < 400"))
+    assert nan_cmp.classification == AssertionStrengthClass.INCOMPARABLE
+    approx_cmp = compare_assertions(_a("x == pytest.approx(1.0, abs=1e-3)"), _a("x == 1.0"))
+    assert approx_cmp.classification == AssertionStrengthClass.INCOMPARABLE

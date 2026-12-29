@@ -82,3 +82,23 @@ def test_ambiguous_duplicate_normalized_body_stays_ambiguous() -> None:
         edge.epistemic_class == EpistemicClass.HEURISTIC_MATCH
         for edge in res.lineages[0].edges
     )
+
+
+def test_many_to_one_merge_candidate_detected() -> None:
+    s1 = _snap(
+        "c1",
+        "tests/t.py",
+        (
+            "def test_part_a():\n    assert calc(1) == 2\n\n"
+            "def test_part_b():\n    assert calc(2) == 4\n"
+        ),
+    )
+    s2 = _snap(
+        "c2",
+        "tests/t.py",
+        "def test_combined():\n    assert calc(1) == 2\n    assert calc(2) == 4\n",
+    )
+    res = reconstruct_genealogy("repo-1", [s1, s2])
+    evt_types = [e.event_type for e in res.events]
+    assert TestEventType.TEST_MERGED in evt_types
+    assert TestEventType.TEST_DELETED not in evt_types

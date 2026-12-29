@@ -295,7 +295,34 @@ def reconstruct_genealogy(
                 matched_prev.add(old_v.id)
                 rem_prev.remove(old_v)
 
-        # 4. Bounded assertion + symbol overlap for split / heuristic candidate detection.
+        # 4a. Many-to-one consolidation (TEST_MERGED) BEFORE 1-to-1 heuristic rename
+        # so two merged tests are never split into a false rename + false deletion.
+        if len(rem_prev) >= 2 and rem_curr:
+            for new_v in list(rem_curr):
+                new_sig = set(new_v.assertion_fingerprints) | set(new_v.referenced_symbols)
+                merge_sources: list[TestVersionRecord] = []
+                for old_v in rem_prev:
+                    old_sig = set(old_v.assertion_fingerprints) | set(old_v.referenced_symbols)
+                    if old_sig and (old_sig & new_sig):
+                        merge_sources.append(old_v)
+                if len(merge_sources) >= 2:
+                    for old_v in merge_sources:
+                        _record_transition(
+                            old_v,
+                            new_v,
+                            "merge_candidate",
+                            ["assertion_symbol_overlap"],
+                            event_type=TestEventType.TEST_MERGED,
+                            epistemic=EpistemicClass.HEURISTIC_MATCH,
+                            ambiguous=True,
+                        )
+                        if old_v in rem_prev:
+                            rem_prev.remove(old_v)
+                            matched_prev.add(old_v.id)
+                    rem_curr.remove(new_v)
+                    matched_curr.add(new_v.id)
+
+        # 4b. Bounded assertion + symbol overlap for split / heuristic candidate detection.
         for old_v in list(rem_prev):
             old_sig = set(old_v.assertion_fingerprints) | set(old_v.referenced_symbols)
             scored: list[tuple[float, TestVersionRecord]] = []
