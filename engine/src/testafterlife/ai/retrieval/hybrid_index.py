@@ -99,6 +99,46 @@ class HybridEvidenceIndex:
                 );
                 """
             )
+            self._conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS index_metadata (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
+                """
+            )
+            existing_embedder = self._conn.execute(
+                "SELECT value FROM index_metadata WHERE key = 'embedder_id';"
+            ).fetchone()
+            if existing_embedder is not None and existing_embedder[0] != self.embedder.model_id:
+                raise ValueError(
+                    f"Stale index: built with embedder {existing_embedder[0]!r}, "
+                    f"cannot reopen with {self.embedder.model_id!r}."
+                )
+            self._conn.execute(
+                "INSERT OR REPLACE INTO index_metadata (key, value) VALUES ('embedder_id', ?);",
+                (self.embedder.model_id,),
+            )
+            self._conn.execute(
+                "INSERT OR REPLACE INTO index_metadata (key, value) VALUES ('dimension', ?);",
+                (str(self.embedder.dimension),),
+            )
+
+    def delete_evidence(self, evidence_id: str) -> int:
+        """Delete all indexed chunks for an evidence_id from both metadata and FTS5 tables."""
+        with self._conn:
+            rows = self._conn.execute(
+                "SELECT chunk_id FROM evidence_chunks WHERE evidence_id = ?;", (evidence_id,)
+            ).fetchall()
+            chunk_ids = [r[0] for r in rows]
+            if not chunk_ids:
+                return 0
+            for cid in chunk_ids:
+                self._conn.execute("DELETE FROM chunks_fts WHERE chunk_id = ?;", (cid,))
+            self._conn.execute(
+                "DELETE FROM evidence_chunks WHERE evidence_id = ?;", (evidence_id,)
+            )
+            return len(chunk_ids)
 
     def close(self) -> None:
         self._conn.close()
