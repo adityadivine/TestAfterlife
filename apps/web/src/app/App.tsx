@@ -62,6 +62,366 @@ function StatusLabel({ status }: { status: SurvivalCellStatus }) {
 /* PUBLIC PRODUCT WEBSITE (/)                                                 */
 /* -------------------------------------------------------------------------- */
 
+function PublicHeader({
+  theme,
+  toggleTheme,
+  showSectionLinks = false,
+}: {
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+  showSectionLinks?: boolean;
+}) {
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <header className="site-header">
+      <div className="site-header-inner">
+        <NavLink to="/" className="wordmark" onClick={scrollTop}>
+          <BrandMark size={18} />
+          <span>TestAfterlife</span>
+        </NavLink>
+        <nav className="site-nav" aria-label="Product navigation">
+          {showSectionLinks ? (
+            <>
+              <button type="button" className="nav-link-btn" onClick={() => scrollToSection("product")}>
+                Product
+              </button>
+              <button type="button" className="nav-link-btn" onClick={() => scrollToSection("how-it-works")}>
+                How it works
+              </button>
+            </>
+          ) : (
+            <NavLink to="/">Home</NavLink>
+          )}
+          <NavLink to="/about">About</NavLink>
+          <NavLink to="/contact">Contact</NavLink>
+          <NavLink to="/docs">Documentation</NavLink>
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ padding: "0.35rem 0.7rem", fontSize: "13px" }}
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+            title="Toggle theme (Ctrl+B)"
+          >
+            {theme === "light" ? "Dark" : "Light"}
+          </button>
+          <NavLink to="/survival" className="btn-primary">
+            Launch workspace
+          </NavLink>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function PublicFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <div>
+          <strong>TestAfterlife</strong>: Open-source software archaeology laboratory.
+          <br />
+          <span className="meta-text">
+            MIT License · Aditya Raj ·{" "}
+            <a
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=aditya.swe.work@gmail.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              aditya.swe.work@gmail.com
+            </a>
+          </span>
+        </div>
+        <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
+          <NavLink to="/survival">Workspace</NavLink>
+          <NavLink to="/about">About</NavLink>
+          <NavLink to="/contact">Contact</NavLink>
+          <NavLink to="/docs">Documentation</NavLink>
+          <a href="https://github.com/adityadivine" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/adityadivine/" target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+          <a
+            href="https://mail.google.com/mail/?view=cm&fs=1&to=aditya.swe.work@gmail.com"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Email
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function AboutPage({
+  theme,
+  toggleTheme,
+}: {
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+}) {
+  return (
+    <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
+      <PublicHeader theme={theme} toggleTheme={toggleTheme} />
+      <main>
+        <section className="site-section">
+          <div className="hero-block">
+            <h1 className="hero-title" style={{ fontSize: "clamp(32px, 4vw, 44px)" }}>
+              About TestAfterlife
+            </h1>
+            <p className="hero-description">
+              Deleted tests still have something to say. TestAfterlife is an open-source software
+              archaeology laboratory built to recover historical tests, reconstruct how assertions
+              evolved across Git history, and surface lost regression protection with reproducible
+              evidence.
+            </p>
+          </div>
+          <div className="editorial-row">
+            <div>
+              <h3>Why it exists</h3>
+              <p>
+                Conventional testing tools only inspect the tests that remain in your repository
+                today. When tests are deleted, renamed, consolidated, or weakened, the behavioural
+                intent they encoded quietly disappears. TestAfterlife helps engineers investigate
+                what changed and whether important protection was lost.
+              </p>
+            </div>
+            <div>
+              <h3>Core engineering principles</h3>
+              <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "var(--text-secondary)", display: "grid", gap: "0.5rem" }}>
+                <li>Deterministic analysis first; optional local AI strictly layered on evidence.</li>
+                <li>No arbitrary host execution of untrusted repository code (fail-closed containers).</li>
+                <li>Approval-gated experiments bound to immutable plan digests.</li>
+                <li>Zero mandatory paid APIs, hosted vector databases, or cloud services.</li>
+                <li>No fabricated findings, execution results, coverage, or citations.</li>
+              </ul>
+            </div>
+          </div>
+          <div className="editorial-row">
+            <div>
+              <h3>Maintainer</h3>
+              <p>
+                Created and maintained by <strong>Aditya Raj</strong> under the MIT License.
+              </p>
+              <div className="actions-row">
+                <NavLink to="/contact" className="btn-primary">
+                  Contact us
+                </NavLink>
+                <a
+                  href="https://github.com/adityadivine/TestAfterlife"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary"
+                >
+                  View repository
+                </a>
+              </div>
+            </div>
+            <div className="editorial-visual">
+              <div className="meta-text" style={{ marginBottom: "0.35rem" }}>Project details</div>
+              <div className="mono" style={{ fontSize: "13px", lineHeight: 1.8 }}>
+                Repository: github.com/adityadivine/TestAfterlife
+                <br />
+                License: MIT
+                <br />
+                Modes: Static (browser) &amp; Connected (local Python engine)
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+    </div>
+  );
+}
+
+function ContactPage({
+  theme,
+  toggleTheme,
+}: {
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const recipient = "aditya.swe.work@gmail.com";
+
+  const buildSubjectAndBody = () => {
+    const finalSubject = subject.trim() || "TestAfterlife inquiry";
+    const lines = [
+      name.trim() ? `From: ${name.trim()}` : null,
+      senderEmail.trim() ? `Reply-to: ${senderEmail.trim()}` : null,
+      "",
+      message.trim(),
+    ].filter((line): line is string => line !== null);
+    return {
+      su: encodeURIComponent(finalSubject),
+      body: encodeURIComponent(lines.join("\n").trim()),
+    };
+  };
+
+  const openGmail = (event: React.FormEvent) => {
+    event.preventDefault();
+    const { su, body } = buildSubjectAndBody();
+    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}&su=${su}&body=${body}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const openMailApp = () => {
+    const { su, body } = buildSubjectAndBody();
+    window.location.href = `mailto:${recipient}?subject=${su}&body=${body}`;
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
+      <PublicHeader theme={theme} toggleTheme={toggleTheme} />
+      <main>
+        <section className="site-section">
+          <div className="hero-block">
+            <h1 className="hero-title" style={{ fontSize: "clamp(32px, 4vw, 44px)" }}>
+              Contact us
+            </h1>
+            <p className="hero-description">
+              Questions, research collaborations, bug reports, or feedback on TestAfterlife are
+              always welcome. Reach out directly or compose an email below.
+            </p>
+          </div>
+
+          <div className="editorial-row" style={{ alignItems: "start" }}>
+            <div style={{ display: "grid", gap: "1.25rem" }}>
+              <div>
+                <h2 style={{ fontSize: "19px", fontWeight: 600, margin: "0 0 0.75rem" }}>
+                  Maintainer details
+                </h2>
+                <div className="data-table-wrap">
+                  <table className="data-table">
+                    <tbody>
+                      <tr>
+                        <td style={{ fontWeight: 600, width: "120px" }}>Name</td>
+                        <td>Aditya Raj</td>
+                      </tr>
+                      <tr>
+                        <td style={{ fontWeight: 600 }}>Email</td>
+                        <td>
+                          <a
+                            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mono"
+                          >
+                            {recipient}
+                          </a>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style={{ fontWeight: 600 }}>LinkedIn</td>
+                        <td>
+                          <a
+                            href="https://www.linkedin.com/in/adityadivine/"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            linkedin.com/in/adityadivine
+                          </a>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style={{ fontWeight: 600 }}>GitHub</td>
+                        <td>
+                          <a
+                            href="https://github.com/adityadivine"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            github.com/adityadivine
+                          </a>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <p className="meta-text" style={{ margin: 0 }}>
+                Submitting the form opens Gmail (or your default mail app such as Apple Mail) with
+                your message pre-filled. No messages are stored on any server.
+              </p>
+            </div>
+
+            <form
+              onSubmit={openGmail}
+              style={{ display: "grid", gap: "1rem", width: "100%" }}
+              aria-label="Contact email form"
+            >
+              <div className="form-field">
+                <label htmlFor="contact-name" className="form-label">Name</label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  className="input"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="contact-email" className="form-label">Your email</label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  className="input"
+                  placeholder="you@example.com"
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="contact-subject" className="form-label">Subject</label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  className="input"
+                  placeholder="TestAfterlife inquiry"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="contact-message" className="form-label">Message</label>
+                <textarea
+                  id="contact-message"
+                  className="textarea"
+                  placeholder="Write your message..."
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
+              </div>
+              <div className="actions-row">
+                <button type="submit" className="btn-primary">
+                  Send via Gmail
+                </button>
+                <button type="button" className="btn-secondary" onClick={openMailApp}>
+                  Open Mail app (Apple Mail)
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+      <PublicFooter />
+    </div>
+  );
+}
+
 function LandingPage({
   demo,
   theme,
@@ -76,50 +436,9 @@ function LandingPage({
   const sampleStatus = sampleRow.cells[selectedRev] ?? "NOT_EXECUTED";
   const sampleTest = demo.graveyard[0];
 
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
-      <header className="site-header">
-        <div className="site-header-inner">
-          <NavLink to="/" className="wordmark" onClick={scrollTop}>
-            <BrandMark size={18} />
-            <span>TestAfterlife</span>
-          </NavLink>
-          <nav className="site-nav" aria-label="Product navigation">
-            <button type="button" className="nav-link-btn" onClick={() => scrollToSection("product")}>
-              Product
-            </button>
-            <button type="button" className="nav-link-btn" onClick={() => scrollToSection("how-it-works")}>
-              How it works
-            </button>
-            <NavLink to="/docs">Documentation</NavLink>
-            <a
-              href="https://github.com/adityadivine/TestAfterlife"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub
-            </a>
-            <button
-              type="button"
-              className="btn-secondary"
-              style={{ padding: "0.35rem 0.7rem", fontSize: "13px" }}
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-              title="Toggle theme (Ctrl+B)"
-            >
-              {theme === "light" ? "Dark" : "Light"}
-            </button>
-            <NavLink to="/survival" className="btn-primary">
-              Launch workspace
-            </NavLink>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader theme={theme} toggleTheme={toggleTheme} showSectionLinks />
 
       <main>
         {/* Hero */}
@@ -474,49 +793,7 @@ uv run testafterlife scan .. --max-commits 25`}</pre>
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="site-footer-inner">
-          <div>
-            <strong>TestAfterlife</strong>: Open-source software archaeology laboratory.
-            <br />
-            <span className="meta-text">
-              MIT License · Aditya Raj ·{" "}
-              <a
-                href="https://mail.google.com/mail/?view=cm&fs=1&to=aditya.swe.work@gmail.com"
-                target="_blank"
-                rel="noreferrer"
-              >
-                aditya.swe.work@gmail.com
-              </a>
-            </span>
-          </div>
-          <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
-            <NavLink to="/survival">Workspace</NavLink>
-            <NavLink to="/docs">Documentation</NavLink>
-            <a
-              href="https://github.com/adityadivine"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/adityadivine/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="https://mail.google.com/mail/?view=cm&fs=1&to=aditya.swe.work@gmail.com"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Email
-            </a>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }
@@ -1389,6 +1666,8 @@ export function App() {
     <HashRouter>
       <Routes>
         <Route path="/" element={<LandingPage demo={demo} theme={theme} toggleTheme={toggleTheme} />} />
+        <Route path="/about" element={<AboutPage theme={theme} toggleTheme={toggleTheme} />} />
+        <Route path="/contact" element={<ContactPage theme={theme} toggleTheme={toggleTheme} />} />
         <Route element={<WorkspaceShell theme={theme} toggleTheme={toggleTheme} demo={demo} />}>
           <Route path="/overview" element={<OverviewPage demo={demo} />} />
           <Route path="/observatory" element={<ObservatoryPage demo={demo} />} />
