@@ -1,16 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M19 — Hybrid RAG and historical cutoffs (complete, opening PR)
-- **Current Branch:** `feat/m19-hybrid-rag`
+- **Current Milestone:** M20 — Grounded QA & citation validation (complete, opening PR)
+- **Current Branch:** `feat/m20-langchain-intelligence`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `63d847e` (`origin/main`, M18 squash merge #20)
+- **Latest Known Remote Commit:** `83681e4` (`origin/main`, M19 squash merge #21)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M18
+- **CI Status:** Green on M19
 
 ## Completed Work
-- M00 (`#1`) through M18 (`#20`) squash merged to `main`.
-- M19: Hybrid evidence index (`ai/retrieval/hybrid_index.py`) combining SQLite FTS5 keyword search + vector cosine similarity via Reciprocal Rank Fusion (RRF), sensitive file exclusion, secret redaction, persistence/reopen, and strict historical cutoff filtering.
-- M19: Unit tests (`tests/unit/test_hybrid_rag.py`).
+- M00 (`#1`) through M19 (`#21`) squash merged to `main`.
+- M20: Grounded QA prompt framing (untrusted `<evidence>` delimiters), Pydantic claim/response models, and deterministic citation validator rejecting fabricated and post-cutoff citations (`ai/chains/grounded_qa.py`).
+- M20: Unit tests (`tests/unit/test_grounded_qa.py`).
 
 ## Remaining Work
 - M18–M22: Optional local AI (Ollama provider, hybrid RAG with FAISS + FTS5 + historical cutoffs, LangChain grounded QA chains, LangGraph bounded workflows, AI frontend workspace).
