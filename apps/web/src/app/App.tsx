@@ -1,74 +1,253 @@
 import { useMemo, useState } from "react";
-import { HashRouter, NavLink, Route, Routes } from "react-router-dom";
+import { HashRouter, NavLink, Outlet, Route, Routes } from "react-router-dom";
+import { BrandMark } from "../components/BrandMark";
 import {
   SYNTHETIC_DEMO,
   type DemoInvestigation,
   type SurvivalCellStatus,
 } from "../lib/demoData";
 
-const CELL_LABEL: Record<SurvivalCellStatus, string> = {
-  PASS: "PASS",
-  ASSERTION_FAILURE: "FAIL",
-  TARGET_API_UNAVAILABLE: "API-",
-  FIXTURE_FAILURE: "FIX-",
-  NOT_EXECUTED: "UNTESTED",
-  SKIPPED: "SKIP",
+const STATUS_META: Record<
+  SurvivalCellStatus,
+  { label: string; symbol: string; summary: string }
+> = {
+  PASS: {
+    label: "Pass",
+    symbol: "✓",
+    summary: "Historical expectation remained satisfied under this revision.",
+  },
+  ASSERTION_FAILURE: {
+    label: "Assert fail",
+    symbol: "✕",
+    summary: "Observed mismatch against the historical assertion; requires investigation before calling it a regression.",
+  },
+  TARGET_API_UNAVAILABLE: {
+    label: "API removed",
+    symbol: "⊘",
+    summary: "Target revision no longer exposes the historical symbol or API. Not a behavioural failure.",
+  },
+  FIXTURE_FAILURE: {
+    label: "Fixture error",
+    symbol: "△",
+    summary: "Supporting historical fixture was unavailable or incompatible in the target revision.",
+  },
+  NOT_EXECUTED: {
+    label: "Untested",
+    symbol: "·",
+    summary: "Revision was not executed. Never interpolated from neighboring revisions.",
+  },
+  SKIPPED: {
+    label: "Skipped",
+    symbol: "–",
+    summary: "Execution skipped due to explicit marker or conditional exclusion.",
+  },
 };
 
 function LandingPage({ demo }: { demo: DemoInvestigation }) {
+  const sampleRow = demo.survivalRows[0];
+  return (
+    <div className="landing-shell">
+      <header className="landing-nav">
+        <NavLink to="/" className="brand-link" style={{ padding: 0 }}>
+          <BrandMark size={28} />
+          <div>
+            <div className="brand-name">TestAfterlife</div>
+          </div>
+        </NavLink>
+        <div className="toolbar" style={{ margin: 0 }}>
+          <a
+            href="https://github.com/adityadivine/TestAfterlife"
+            target="_blank"
+            rel="noreferrer"
+            className="btn"
+          >
+            GitHub
+          </a>
+          <NavLink to="/survival" className="btn btn-primary">
+            Open Workspace
+          </NavLink>
+        </div>
+      </header>
+
+      <main className="landing-inner">
+        <section className="hero-grid">
+          <div>
+            <span className="badge badge-amber">Open-Source Software Archaeology</span>
+            <h1 className="hero-title">Deleted tests still have something to say.</h1>
+            <p className="hero-lead">
+              Recover forgotten test intent, trace how assertions weakened or evolved across Git
+              history, and execute historical tests inside approval-gated, network-disabled
+              containers to see what your suite stopped protecting.
+            </p>
+            <div className="toolbar">
+              <NavLink to="/overview" className="btn btn-primary">
+                Explore Demo Investigation
+              </NavLink>
+              <NavLink to="/survival" className="btn">
+                Open Survival Matrix
+              </NavLink>
+              <NavLink to="/library" className="btn">
+                Import Investigation JSON
+              </NavLink>
+            </div>
+          </div>
+
+          <div className="panel" aria-label="Interactive historical test preview">
+            <div className="kpi-label" style={{ marginBottom: "0.4rem" }}>
+              Illustrative Historical Trace · Synthetic Demo
+            </div>
+            <div className="mono" style={{ fontSize: "13.5px", fontWeight: 600, marginBottom: "1rem" }}>
+              {sampleRow.testName}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.5rem" }}>
+              {demo.revisions.map((rev) => {
+                const st = sampleRow.cells[rev] ?? "NOT_EXECUTED";
+                const m = STATUS_META[st];
+                return (
+                  <div
+                    key={rev}
+                    className={`st-${st}`}
+                    style={{
+                      border: "1px solid",
+                      borderRadius: "8px",
+                      padding: "0.7rem 0.5rem",
+                      textAlign: "center",
+                    }}
+                  >
+                    <div className="mono" style={{ fontSize: "12px", opacity: 0.85 }}>
+                      {rev}
+                    </div>
+                    <div style={{ fontSize: "18px", margin: "0.2rem 0" }}>{m.symbol}</div>
+                    <div style={{ fontSize: "12px", fontWeight: 600 }}>{m.label}</div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="muted" style={{ fontSize: "13px", margin: "1rem 0 0" }}>
+              Distinguishes observed assertion failures from removed APIs, missing fixtures, and
+              untested revisions. Zero code is executed in Static Mode.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function OverviewPage({ demo }: { demo: DemoInvestigation }) {
+  const totalCells = demo.survivalRows.length * demo.revisions.length;
+  const testedCells = demo.survivalRows.reduce(
+    (acc, r) => acc + demo.revisions.filter((rev) => r.cells[rev] !== "NOT_EXECUTED").length,
+    0,
+  );
+  const failingCells = demo.survivalRows.reduce(
+    (acc, r) => acc + demo.revisions.filter((rev) => r.cells[rev] === "ASSERTION_FAILURE").length,
+    0,
+  );
+
   return (
     <div>
-      <h1>TestAfterlife</h1>
-      <p className="muted">Deleted tests still have something to say.</p>
-      <div className="grid-2" style={{ marginTop: "1rem" }}>
-        <div className="card">
-          <div className="stat-label">Active Dataset</div>
-          <div className="stat-value" style={{ fontSize: "1.1rem" }}>
-            {demo.repository.name}
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Investigation Overview</h1>
+          <p className="page-subtitle">
+            Summary of historical test coverage, deleted expectations, assertion changes, and
+            observed behavioural transitions for <code className="mono">{demo.repository.name}</code>.
+          </p>
+        </div>
+        <NavLink to="/survival" className="btn btn-primary">
+          Inspect Survival Matrix
+        </NavLink>
+      </div>
+
+      <div className="kpi-grid">
+        <div className="panel">
+          <div className="kpi-label">Commits Scanned</div>
+          <div className="kpi-value">{demo.repository.commitsScanned}</div>
+          <div className="kpi-note">{demo.repository.scope}</div>
+        </div>
+        <div className="panel">
+          <div className="kpi-label">Deleted Tests</div>
+          <div className="kpi-value">{demo.graveyard.length}</div>
+          <div className="kpi-note">Separated from renames &amp; moves</div>
+        </div>
+        <div className="panel">
+          <div className="kpi-label">Assertion Changes</div>
+          <div className="kpi-value">{demo.assertions.length}</div>
+          <div className="kpi-note">Conservative domain analysis</div>
+        </div>
+        <div className="panel">
+          <div className="kpi-label">Matrix Observations</div>
+          <div className="kpi-value">
+            {testedCells}/{totalCells}
           </div>
-          <p className="muted" style={{ marginBottom: 0 }}>
-            {demo.repository.commitsScanned} commits · {demo.repository.scope}
-          </p>
-        </div>
-        <div className="card">
-          <div className="stat-label">Deleted Tests Cataloged</div>
-          <div className="stat-value">{demo.graveyard.length}</div>
-          <p className="muted" style={{ marginBottom: 0 }}>
-            Separated from renames &amp; relocations
-          </p>
+          <div className="kpi-note">{failingCells} observed assertion mismatches</div>
         </div>
       </div>
 
-      <div className="card">
-        <h2>What TestAfterlife Investigates</h2>
-        <p>
-          Conventional testing tools inspect only tests that exist today. TestAfterlife
-          reconstructs historical test lineages, compares assertion strength conservatively,
-          tracks replacement candidates, and executes historical tests inside approval-gated,
-          network-disabled containers (via the local Python engine).
-        </p>
-        <div className="toolbar">
-          <NavLink className="btn btn-primary" to="/survival" style={{ textDecoration: "none" }}>
-            Open Survival Matrix
-          </NavLink>
-          <NavLink className="btn" to="/graveyard" style={{ textDecoration: "none" }}>
-            Browse Test Graveyard
-          </NavLink>
-          <NavLink className="btn" to="/library" style={{ textDecoration: "none" }}>
-            Import Investigation JSON
-          </NavLink>
+      <div className="split-layout">
+        <div className="panel">
+          <h2 className="section-title">Sampled Behavioural Survival Summary</h2>
+          <p className="muted" style={{ fontSize: "13.5px", marginTop: 0 }}>
+            Snapshot across {demo.revisions.join(", ")}. Untested revisions are preserved explicitly.
+          </p>
+          <div style={{ display: "grid", gap: "0.7rem" }}>
+            {demo.survivalRows.map((row) => (
+              <div
+                key={row.lineageId}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "190px 1fr",
+                  gap: "0.75rem",
+                  alignItems: "center",
+                }}
+              >
+                <div style={{ fontSize: "13.5px", fontWeight: 500 }}>{row.testName}</div>
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${demo.revisions.length}, 1fr)`, gap: "0.35rem" }}>
+                  {demo.revisions.map((rev) => {
+                    const st = row.cells[rev] ?? "NOT_EXECUTED";
+                    const m = STATUS_META[st];
+                    return (
+                      <div
+                        key={rev}
+                        className={`st-${st}`}
+                        title={`${rev}: ${m.label}`}
+                        style={{
+                          border: "1px solid",
+                          borderRadius: "5px",
+                          padding: "0.28rem 0.4rem",
+                          fontSize: "12px",
+                          fontWeight: 600,
+                          textAlign: "center",
+                        }}
+                      >
+                        {m.symbol} {m.label}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="card">
-        <h2>Local Engine CLI Quick-Start</h2>
-        <pre>{`cd engine
-uv sync --extra dev
-uv run testafterlife doctor`}</pre>
-        <p className="muted" style={{ marginBottom: 0 }}>
-          Static mode on GitHub Pages never executes external repository code or pretends to run
-          containers.
-        </p>
+        <div className="panel">
+          <h2 className="section-title">Next Investigation Steps</h2>
+          <div style={{ display: "grid", gap: "0.65rem" }}>
+            <NavLink to="/graveyard" className="btn" style={{ justifyContent: "flex-start" }}>
+              Review {demo.graveyard.length} deleted historical tests
+            </NavLink>
+            <NavLink to="/genealogy" className="btn" style={{ justifyContent: "flex-start" }}>
+              Inspect lineage splits &amp; ambiguity
+            </NavLink>
+            <NavLink to="/assertions" className="btn" style={{ justifyContent: "flex-start" }}>
+              Compare weakened assertions
+            </NavLink>
+            <NavLink to="/recommendations" className="btn" style={{ justifyContent: "flex-start" }}>
+              Export restoration patch proposals
+            </NavLink>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -77,31 +256,197 @@ uv run testafterlife doctor`}</pre>
 function ObservatoryPage({ demo }: { demo: DemoInvestigation }) {
   return (
     <div>
-      <h1>Repository Observatory</h1>
-      <p className="muted">Scope, frameworks, and explicit analysis boundaries.</p>
-      <div className="grid-2">
-        <div className="card">
-          <div className="stat-label">Repository</div>
-          <div className="stat-value" style={{ fontSize: "1.1rem" }}>
-            {demo.repository.name}
-          </div>
-          <p className="muted">Branch: {demo.repository.defaultBranch}</p>
-        </div>
-        <div className="card">
-          <div className="stat-label">Frameworks</div>
-          <div className="stat-value" style={{ fontSize: "1.1rem" }}>
-            {demo.repository.frameworks.join(", ")}
-          </div>
-          <p className="muted">Scope: {demo.repository.scope}</p>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Repository Observatory</h1>
+          <p className="page-subtitle">
+            History traversal scope, detected test frameworks, and explicit analysis limitations.
+          </p>
         </div>
       </div>
-      <div className="card">
-        <h2>Analysis Limitations</h2>
-        <ul>
+      <div className="kpi-grid">
+        <div className="panel">
+          <div className="kpi-label">Repository</div>
+          <div className="kpi-value mono" style={{ fontSize: "18px" }}>
+            {demo.repository.name}
+          </div>
+          <div className="kpi-note">Default branch: {demo.repository.defaultBranch}</div>
+        </div>
+        <div className="panel">
+          <div className="kpi-label">Frameworks Detected</div>
+          <div className="kpi-value mono" style={{ fontSize: "18px" }}>
+            {demo.repository.frameworks.join(", ")}
+          </div>
+          <div className="kpi-note">Syntax-aware static discovery</div>
+        </div>
+      </div>
+      <div className="panel">
+        <h2 className="section-title">Explicit Analysis Limitations</h2>
+        <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "var(--text-secondary)" }}>
           {demo.limitations.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item} style={{ marginBottom: "0.4rem" }}>
+              {item}
+            </li>
           ))}
         </ul>
+      </div>
+    </div>
+  );
+}
+
+function SurvivalMatrixPage({ demo }: { demo: DemoInvestigation }) {
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selected, setSelected] = useState<{
+    lineageId: string;
+    testName: string;
+    rev: string;
+    status: SurvivalCellStatus;
+  }>({
+    lineageId: demo.survivalRows[0].lineageId,
+    testName: demo.survivalRows[0].testName,
+    rev: demo.revisions[2],
+    status: demo.survivalRows[0].cells[demo.revisions[2]] ?? "NOT_EXECUTED",
+  });
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return demo.survivalRows.filter((r) => {
+      if (q && !r.testName.toLowerCase().includes(q)) return false;
+      if (statusFilter !== "all") {
+        return demo.revisions.some((rev) => r.cells[rev] === statusFilter);
+      }
+      return true;
+    });
+  }, [demo.revisions, demo.survivalRows, query, statusFilter]);
+
+  const meta = STATUS_META[selected.status];
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Behavioural Survival Matrix</h1>
+          <p className="page-subtitle">
+            Observed outcomes of historical tests across sampled revisions. Click any cell to
+            inspect classification rationale and evidence boundaries.
+          </p>
+        </div>
+      </div>
+
+      <div className="toolbar">
+        <input
+          aria-label="Search matrix tests"
+          className="input"
+          style={{ minWidth: "240px" }}
+          placeholder="Search historical tests..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <select
+          aria-label="Filter by outcome"
+          className="select"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="all">All outcomes</option>
+          <option value="PASS">Pass</option>
+          <option value="ASSERTION_FAILURE">Assertion failure</option>
+          <option value="TARGET_API_UNAVAILABLE">API removed</option>
+          <option value="FIXTURE_FAILURE">Fixture error</option>
+          <option value="NOT_EXECUTED">Untested</option>
+        </select>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", marginLeft: "auto" }}>
+          {(["PASS", "ASSERTION_FAILURE", "TARGET_API_UNAVAILABLE", "FIXTURE_FAILURE", "NOT_EXECUTED"] as SurvivalCellStatus[]).map(
+            (st) => (
+              <span key={st} className={`badge st-${st}`}>
+                {STATUS_META[st].symbol} {STATUS_META[st].label}
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+
+      <div className="split-layout">
+        <div className="table-wrap">
+          <table className="matrix-table">
+            <thead>
+              <tr>
+                <th className="matrix-sticky">Historical Test</th>
+                {demo.revisions.map((rev) => (
+                  <th key={rev} className="mono" style={{ textAlign: "center" }}>
+                    {rev}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.lineageId}>
+                  <td className="matrix-sticky">
+                    <div style={{ fontWeight: 600 }}>{row.testName}</div>
+                    <div className="mono muted" style={{ fontSize: "11.5px" }}>
+                      {row.lineageId}
+                    </div>
+                  </td>
+                  {demo.revisions.map((rev) => {
+                    const status = row.cells[rev] ?? "NOT_EXECUTED";
+                    const m = STATUS_META[status];
+                    const isSel =
+                      selected.lineageId === row.lineageId && selected.rev === rev;
+                    return (
+                      <td key={rev}>
+                        <button
+                          type="button"
+                          aria-label={`${row.testName} at ${rev}: ${m.label}`}
+                          className={`matrix-cell-btn st-${status}${isSel ? " selected" : ""}`}
+                          onClick={() =>
+                            setSelected({
+                              lineageId: row.lineageId,
+                              testName: row.testName,
+                              rev,
+                              status,
+                            })
+                          }
+                        >
+                          <span aria-hidden="true">{m.symbol}</span>
+                          <span>{m.label}</span>
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <aside className="panel" aria-label="Cell Evidence Inspector">
+          <div className="kpi-label">Evidence Inspector</div>
+          <h2 className="section-title" style={{ marginTop: "0.25rem" }}>
+            {selected.testName}
+          </h2>
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
+            <span className="badge mono">Revision: {selected.rev}</span>
+            <span className={`badge st-${selected.status}`}>
+              {meta.symbol} {meta.label}
+            </span>
+          </div>
+          <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginTop: 0 }}>
+            {meta.summary}
+          </p>
+          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "0.9rem", fontSize: "13px" }}>
+            <div className="muted" style={{ marginBottom: "0.3rem" }}>
+              Lineage ID: <code className="mono">{selected.lineageId}</code>
+            </div>
+            <div className="muted" style={{ marginBottom: "0.3rem" }}>
+              Provenance: <span className="badge badge-amber">Synthetic Demo</span>
+            </div>
+            <div className="muted">
+              Interpolation: <strong>Disabled</strong> (sampled revisions only)
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );
@@ -110,6 +455,7 @@ function ObservatoryPage({ demo }: { demo: DemoInvestigation }) {
 function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
   const [query, setQuery] = useState("");
   const [framework, setFramework] = useState("all");
+  const [selectedId, setSelectedId] = useState(demo.graveyard[0]?.id ?? "");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -124,14 +470,25 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
     });
   }, [demo.graveyard, query, framework]);
 
+  const active = filtered.find((g) => g.id === selectedId) ?? filtered[0] ?? null;
+
   return (
     <div>
-      <h1>Test Graveyard</h1>
-      <p className="muted">Confirmed deleted historical tests with documentary context.</p>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Test Graveyard</h1>
+          <p className="page-subtitle">
+            Searchable catalogue of confirmed deleted historical tests, separated from renames and
+            relocations.
+          </p>
+        </div>
+      </div>
+
       <div className="toolbar">
         <input
           aria-label="Filter graveyard"
           className="input"
+          style={{ minWidth: "260px" }}
           placeholder="Search test name, category, commit..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -147,49 +504,67 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
           <option value="vitest">vitest</option>
         </select>
       </div>
-      <div className="card table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Test</th>
-              <th>Framework</th>
-              <th>Deletion Context</th>
-              <th>Replacement</th>
-              <th>Assertions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  <code>{item.name}</code>
-                  <div className="muted">
-                    {item.introducedCommit} → {item.deletedCommit}
-                  </div>
-                </td>
-                <td>
-                  <span className="badge">{item.framework}</span>
-                </td>
-                <td>
-                  <span className="badge">{item.category}</span>
-                  <div className="muted">
-                    {item.commitSubject || "(no commit message)"} · {item.evidenceClass}
-                  </div>
-                </td>
-                <td>
-                  <span className="badge">{item.replacementStatus}</span>
-                </td>
-                <td>
-                  {item.assertions.map((a) => (
-                    <div key={a}>
-                      <code>{a}</code>
-                    </div>
-                  ))}
-                </td>
+
+      <div className="split-layout">
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Historical Test</th>
+                <th>Framework</th>
+                <th>Deletion Category</th>
+                <th>Replacement</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filtered.map((item) => (
+                <tr
+                  key={item.id}
+                  className={`row-selectable${active?.id === item.id ? " row-selected" : ""}`}
+                  onClick={() => setSelectedId(item.id)}
+                >
+                  <td>
+                    <div className="mono" style={{ fontSize: "13px", fontWeight: 600 }}>
+                      {item.name}
+                    </div>
+                    <div className="muted mono" style={{ fontSize: "12px" }}>
+                      {item.introducedCommit} → {item.deletedCommit}
+                    </div>
+                  </td>
+                  <td>
+                    <span className="badge mono">{item.framework}</span>
+                  </td>
+                  <td>
+                    <span className="badge">{item.category}</span>
+                  </td>
+                  <td>
+                    <span className="badge">{item.replacementStatus}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {active && (
+          <aside className="panel">
+            <div className="kpi-label">Deleted Test Inspector</div>
+            <h2 className="section-title mono" style={{ fontSize: "14.5px", marginTop: "0.35rem", wordBreak: "break-word" }}>
+              {active.name}
+            </h2>
+            <p className="muted" style={{ fontSize: "13.5px" }}>
+              Commit: <code className="mono">{active.deletedCommit}</code> —{" "}
+              {active.commitSubject || "(no commit message)"}
+            </p>
+            <div className="kpi-label" style={{ marginTop: "1rem" }}>
+              Historical Assertions
+            </div>
+            <pre>{active.assertions.join("\n")}</pre>
+            <p className="muted" style={{ fontSize: "12.5px", marginBottom: 0 }}>
+              Evidence class: <span className="badge">{active.evidenceClass}</span>
+            </p>
+          </aside>
+        )}
       </div>
     </div>
   );
@@ -198,45 +573,56 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
 function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
   return (
     <div>
-      <h1>Test Genealogy Explorer</h1>
-      <p className="muted">Directed historical lineages preserving ambiguity.</p>
-      {demo.lineages.map((lin) => (
-        <div key={lin.id} className="card">
-          <h2>
-            {lin.name} <span className="badge">{lin.status}</span>
-          </h2>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>From</th>
-                  <th>Relation</th>
-                  <th>To</th>
-                  <th>Signals</th>
-                  <th>Ambiguous</th>
-                </tr>
-              </thead>
-              <tbody>
-                {lin.edges.map((e, i) => (
-                  <tr key={i}>
-                    <td>
-                      <code>{e.from}</code>
-                    </td>
-                    <td>
-                      <span className="badge">{e.relation}</span>
-                    </td>
-                    <td>
-                      <code>{e.to}</code>
-                    </td>
-                    <td>{e.signals.join(", ")}</td>
-                    <td>{e.ambiguous ? "Yes (preserved)" : "No"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Test Genealogy Explorer</h1>
+          <p className="page-subtitle">
+            Directed historical lineages across renames, splits, and ambiguous candidates.
+          </p>
         </div>
-      ))}
+      </div>
+      <div style={{ display: "grid", gap: "1.25rem" }}>
+        {demo.lineages.map((lin) => (
+          <div key={lin.id} className="panel">
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
+              <h2 className="section-title mono" style={{ margin: 0 }}>
+                {lin.name}
+              </h2>
+              <span className={`badge${lin.status === "ambiguous" ? " badge-amber" : ""}`}>
+                {lin.status}
+              </span>
+            </div>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>From Version</th>
+                    <th>Relation</th>
+                    <th>To Version</th>
+                    <th>Signals</th>
+                    <th>Ambiguity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lin.edges.map((e, i) => (
+                    <tr key={i}>
+                      <td className="mono">{e.from}</td>
+                      <td>
+                        <span className={`badge${e.ambiguous ? " badge-amber" : ""}`}>
+                          {e.relation}
+                        </span>
+                      </td>
+                      <td className="mono">{e.to}</td>
+                      <td>{e.signals.join(", ")}</td>
+                      <td>{e.ambiguous ? "Preserved (uncertain)" : "Confirmed"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -244,174 +630,37 @@ function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
 function AssertionsPage({ demo }: { demo: DemoInvestigation }) {
   return (
     <div>
-      <h1>Assertion Archaeology</h1>
-      <p className="muted">
-        Conservative predicate comparisons within supported deterministic domains.
-      </p>
-      <div className="card table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Test</th>
-              <th>Before</th>
-              <th>After</th>
-              <th>Classification</th>
-              <th>Rationale</th>
-            </tr>
-          </thead>
-          <tbody>
-            {demo.assertions.map((a) => (
-              <tr key={a.id}>
-                <td>
-                  <code>{a.testName}</code>
-                  <div className="muted">{a.revisionRange}</div>
-                </td>
-                <td>
-                  <code>{a.before}</code>
-                </td>
-                <td>
-                  <code>{a.after}</code>
-                </td>
-                <td>
-                  <span className="badge">{a.classification}</span>
-                  <div className="muted">{a.domain}</div>
-                </td>
-                <td>{a.rationale}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function SurvivalMatrixPage({ demo }: { demo: DemoInvestigation }) {
-  const [selected, setSelected] = useState<{
-    testName: string;
-    rev: string;
-    status: SurvivalCellStatus;
-  } | null>(null);
-
-  return (
-    <div>
-      <h1>Behavioural Survival Matrix</h1>
-      <p className="muted">
-        Observed execution outcomes across sampled revisions. Untested cells are never
-        interpolated.
-      </p>
-      <div className="card table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Historical Test</th>
-              {demo.revisions.map((rev) => (
-                <th key={rev}>{rev}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {demo.survivalRows.map((row) => (
-              <tr key={row.lineageId}>
-                <td>
-                  <strong>{row.testName}</strong>
-                </td>
-                {demo.revisions.map((rev) => {
-                  const status = row.cells[rev] ?? "NOT_EXECUTED";
-                  return (
-                    <td key={rev}>
-                      <button
-                        type="button"
-                        className={`cell-btn cell-${status}`}
-                        onClick={() => setSelected({ testName: row.testName, rev, status })}
-                      >
-                        {CELL_LABEL[status]}
-                      </button>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {selected && (
-        <div className="card">
-          <h2>Cell Evidence Inspection</h2>
-          <p>
-            <strong>{selected.testName}</strong> at revision <code>{selected.rev}</code>:{" "}
-            <span className="badge">{selected.status}</span>
-          </p>
-          <p className="muted" style={{ marginBottom: 0 }}>
-            An assertion failure is an observed mismatch requiring investigation, not automatic
-            proof of a regression. Sampled observations do not imply intermediate revisions were
-            tested.
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Assertion Archaeology</h1>
+          <p className="page-subtitle">
+            Side-by-side historical assertion comparisons within supported conservative domains.
           </p>
         </div>
-      )}
-    </div>
-  );
-}
-
-function LibraryPage({
-  demo,
-  onImportError,
-  importMessage,
-  setImportMessage,
-}: {
-  demo: DemoInvestigation;
-  onImportError: (msg: string) => void;
-  importMessage: string;
-  setImportMessage: (msg: string) => void;
-}) {
-  const handleFile = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as { schema_version?: string; title?: string };
-      if (parsed.schema_version !== "v1") {
-        onImportError("Rejected: unsupported or missing schema_version (expected 'v1').");
-        return;
-      }
-      setImportMessage(`Validated v1 investigation artifact: ${parsed.title ?? file.name}`);
-    } catch {
-      onImportError("Rejected: invalid JSON investigation artifact.");
-    }
-  };
-
-  const handleExport = () => {
-    const blob = new Blob([JSON.stringify({ schema_version: "v1", ...demo }, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${demo.id}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  return (
-    <div>
-      <h1>Investigation Library</h1>
-      <p className="muted">Export or validate portable versioned (v1) investigation artifacts.</p>
-      <div className="card">
-        <h2>{demo.title}</h2>
-        <div className="toolbar">
-          <button type="button" className="btn btn-primary" onClick={handleExport}>
-            Export Demo JSON (v1)
-          </button>
-          <label className="btn">
-            Validate Import JSON
-            <input
-              type="file"
-              accept="application/json"
-              style={{ display: "none" }}
-              onChange={(e) => void handleFile(e.target.files?.[0])}
-            />
-          </label>
-        </div>
-        {importMessage && <p className="muted">{importMessage}</p>}
+      </div>
+      <div style={{ display: "grid", gap: "1rem" }}>
+        {demo.assertions.map((a) => (
+          <div key={a.id} className="panel">
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem" }}>
+              <div>
+                <div className="mono" style={{ fontSize: "14px", fontWeight: 600 }}>
+                  {a.testName}
+                </div>
+                <div className="muted mono" style={{ fontSize: "12px" }}>
+                  {a.revisionRange} · domain: {a.domain}
+                </div>
+              </div>
+              <span className="badge badge-amber">{a.classification}</span>
+            </div>
+            <div className="diff-grid">
+              <div className="diff-box diff-before">- {a.before}</div>
+              <div className="diff-box diff-after">+ {a.after}</div>
+            </div>
+            <p className="muted" style={{ fontSize: "13.5px", margin: 0 }}>
+              {a.rationale}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -421,17 +670,20 @@ function ResurrectionLabPage({ demo }: { demo: DemoInvestigation }) {
   const [selectedId, setSelectedId] = useState(demo.graveyard[0]?.id ?? "");
   const [targetRev, setTargetRev] = useState(demo.revisions[demo.revisions.length - 1] ?? "v4.0");
   const [mode, setMode] = useState<"exact" | "mechanical" | "assisted">("exact");
-
   const test = demo.graveyard.find((g) => g.id === selectedId) ?? demo.graveyard[0];
 
   return (
     <div>
-      <h1>Resurrection Laboratory</h1>
-      <p className="muted">
-        Plan controlled historical test transplantation. Execution requires the local engine and
-        explicit human approval of an immutable SHA-256 plan digest.
-      </p>
-      <div className="card">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Resurrection Laboratory</h1>
+          <p className="page-subtitle">
+            Controlled transplantation planning. Execution requires the connected local engine and
+            explicit human approval of an immutable SHA-256 plan digest.
+          </p>
+        </div>
+      </div>
+      <div className="panel">
         <div className="toolbar">
           <select
             aria-label="Select historical test"
@@ -469,18 +721,10 @@ function ResurrectionLabPage({ demo }: { demo: DemoInvestigation }) {
           </select>
         </div>
         {test && (
-          <div>
-            <p>
-              <strong>Selected:</strong> <code>{test.name}</code> ({test.framework})
-            </p>
-            <p className="muted">
-              Source commit: <code>{test.introducedCommit}</code> → Target:{" "}
-              <code>{targetRev}</code> · Mode: <span className="badge">{mode}</span>
-            </p>
-            <pre>{`# Static Mode Preview — no container executed in browser
-# Network policy: none | User: 65534:65534 | Cap drop: ALL | Read-only rootfs
+          <pre>{`# Static Mode Plan Preview — zero container executed in browser
+# Isolation: --network=none --cap-drop=ALL --user=65534:65534 --read-only
+# Source: ${test.introducedCommit} -> Target: ${targetRev} | Mode: ${mode}
 ${test.assertions.join("\n")}`}</pre>
-          </div>
         )}
       </div>
     </div>
@@ -520,11 +764,16 @@ function RecommendationsPage({ demo }: { demo: DemoInvestigation }) {
   };
   return (
     <div>
-      <h1>Restoration Recommendations</h1>
-      <p className="muted">
-        Transparent rule-based signals. Proposed patches never auto-modify external repositories.
-      </p>
-      <div className="card table-wrap">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Restoration Recommendations</h1>
+          <p className="page-subtitle">
+            Rule-based recommendations with inspectable signals. Patches never auto-modify external
+            repositories.
+          </p>
+        </div>
+      </div>
+      <div className="table-wrap">
         <table>
           <thead>
             <tr>
@@ -538,20 +787,14 @@ function RecommendationsPage({ demo }: { demo: DemoInvestigation }) {
           <tbody>
             {recs.map((r) => (
               <tr key={r.name}>
-                <td>
-                  <code>{r.name}</code>
-                </td>
+                <td className="mono">{r.name}</td>
                 <td>
                   <span className="badge">{r.cls}</span>
                 </td>
                 <td>{r.pos.join(", ") || "—"}</td>
                 <td>{r.neg.join(", ") || "—"}</td>
                 <td>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => downloadPatch(r.name)}
-                  >
+                  <button type="button" className="btn" onClick={() => downloadPatch(r.name)}>
                     Export Patch
                   </button>
                 </td>
@@ -564,38 +807,91 @@ function RecommendationsPage({ demo }: { demo: DemoInvestigation }) {
   );
 }
 
+function LibraryPage({ demo }: { demo: DemoInvestigation }) {
+  const [msg, setMsg] = useState("");
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as { schema_version?: string; title?: string };
+      if (parsed.schema_version !== "v1") {
+        setMsg("Rejected: unsupported or missing schema_version (expected 'v1').");
+        return;
+      }
+      setMsg(`Validated v1 investigation artifact: ${parsed.title ?? file.name}`);
+    } catch {
+      setMsg("Rejected: invalid JSON investigation artifact.");
+    }
+  };
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify({ schema_version: "v1", ...demo }, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${demo.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Investigation Library</h1>
+          <p className="page-subtitle">
+            Export or validate portable versioned (v1) investigation artifacts.
+          </p>
+        </div>
+      </div>
+      <div className="panel">
+        <h2 className="section-title">{demo.title}</h2>
+        <div className="toolbar" style={{ marginBottom: msg ? "0.75rem" : 0 }}>
+          <button type="button" className="btn btn-primary" onClick={handleExport}>
+            Export Demo JSON (v1)
+          </button>
+          <label className="btn">
+            Validate Import JSON
+            <input
+              type="file"
+              accept="application/json"
+              style={{ display: "none" }}
+              onChange={(e) => void handleFile(e.target.files?.[0])}
+            />
+          </label>
+        </div>
+        {msg && <p className="muted" style={{ margin: 0 }}>{msg}</p>}
+      </div>
+    </div>
+  );
+}
+
 function AIWorkspacePage({ demo }: { demo: DemoInvestigation }) {
   const [cutoff, setCutoff] = useState("2026-12-31");
   const [question, setQuestion] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
-
   const runPreview = (q: string) => {
     setQuestion(q);
     setPreview(
-      `Local Ollama engine is not connected in Static Mode. ` +
-        `In Connected Mode this query runs through the bounded workflow ` +
-        `(scope: ${demo.repository.name}, historical cutoff: ${cutoff}) ` +
-        `with strict citation validation and PAUSED_FOR_APPROVAL gating before any execution.`,
+      `Local Ollama unavailable in Static Mode. In Connected Mode this runs through the bounded ` +
+        `workflow (scope: ${demo.repository.name}, cutoff: ${cutoff}) with strict citation validation ` +
+        `and PAUSED_FOR_APPROVAL gating.`,
     );
   };
-
   return (
     <div>
-      <h1>AI Investigation Assistant (Optional)</h1>
-      <p className="muted">
-        Evidence-grounded local AI workspace powered by Ollama, hybrid RAG (SQLite FTS5 + vector
-        RRF), strict citation validation, and bounded workflows. Deterministic features never require
-        AI.
-      </p>
-      <div className="card">
-        <div className="mode-banner" style={{ marginBottom: "0.75rem" }}>
-          <div>
-            <strong>Status:</strong> Local Ollama unavailable in Static Mode
-          </div>
-          <span className="badge">No Cloud Fallback</span>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">AI Investigation Assistant (Optional)</h1>
+          <p className="page-subtitle">
+            Evidence-grounded local AI assistant. Deterministic features never require AI or paid
+            APIs.
+          </p>
         </div>
+        <span className="badge">No Cloud Fallback</span>
+      </div>
+      <div className="panel">
         <div className="toolbar">
-          <label className="muted" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+          <label className="muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             Historical cutoff
             <input
               aria-label="Historical cutoff date"
@@ -605,35 +901,18 @@ function AIWorkspacePage({ demo }: { demo: DemoInvestigation }) {
               onChange={(e) => setCutoff(e.target.value)}
             />
           </label>
-        </div>
-        <div className="toolbar">
-          <button
-            type="button"
-            className="btn"
-            onClick={() => runPreview("Why was test_session_expiration deleted?")}
-          >
+          <button type="button" className="btn" onClick={() => runPreview("Why was test_session_expiration deleted?")}>
             Explain deletion
           </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => runPreview("Explain the status_code == 201 -> < 400 assertion change")}
-          >
-            Investigate assertion change
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => runPreview("Resurrect and execute test_session_expiration")}
-          >
-            Propose experiment (approval-gated)
+          <button type="button" className="btn" onClick={() => runPreview("Compare assertion status_code == 201 vs < 400")}>
+            Explain assertion change
           </button>
         </div>
         <div className="toolbar">
           <input
             aria-label="AI investigation question"
             className="input"
-            style={{ flex: 1, minWidth: "220px" }}
+            style={{ flex: 1, minWidth: "240px" }}
             placeholder="Ask an evidence-grounded question..."
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
@@ -646,21 +925,7 @@ function AIWorkspacePage({ demo }: { demo: DemoInvestigation }) {
             Preview Workflow
           </button>
         </div>
-        {preview && (
-          <div className="card" style={{ marginBottom: 0 }}>
-            <h2>Workflow Preview</h2>
-            <p className="muted" style={{ marginBottom: 0 }}>
-              {preview}
-            </p>
-          </div>
-        )}
-      </div>
-      <div className="card">
-        <h2>Offline Local Setup (Optional)</h2>
-        <pre>{`ollama serve
-ollama list
-# Install optional Python AI dependencies only when desired:
-cd engine && uv sync --extra ai`}</pre>
+        {preview && <p className="muted" style={{ marginBottom: 0 }}>{preview}</p>}
       </div>
     </div>
   );
@@ -669,147 +934,132 @@ cd engine && uv sync --extra ai`}</pre>
 function SettingsPage() {
   return (
     <div>
-      <h1>Settings &amp; Capabilities</h1>
-      <p className="muted">
-        TestAfterlife operates local-first with zero mandatory recurring paid infrastructure.
-      </p>
-      <div className="card">
-        <h2>Connected Engine (Optional)</h2>
-        <p className="muted">
-          Loopback-only FastAPI server binding to <code>127.0.0.1</code> with ephemeral Bearer
-          token auth. Session tokens are never stored in browser storage.
-        </p>
-        <pre>{`cd engine\nuv run testafterlife doctor`}</pre>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Engine &amp; Settings</h1>
+          <p className="page-subtitle">
+            Local CLI setup, loopback API configuration, and optional AI runtime diagnostics.
+          </p>
+        </div>
       </div>
-      <div className="card">
-        <h2>Optional Local AI</h2>
-        <p className="muted">
-          Deterministic analysis requires no AI. Optional Ollama / hybrid RAG / LangChain /
-          LangGraph modules are planned for milestones M18–M22.
-        </p>
+      <div className="panel">
+        <h2 className="section-title">Local Engine CLI Quick-Start</h2>
+        <pre>{`cd engine
+uv sync --extra dev
+uv run testafterlife doctor
+uv run testafterlife serve --port 8000`}</pre>
+      </div>
+    </div>
+  );
+}
+
+function WorkspaceShell({
+  theme,
+  toggleTheme,
+  demo,
+}: {
+  theme: "dark" | "light";
+  toggleTheme: () => void;
+  demo: DemoInvestigation;
+}) {
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `nav-link${isActive ? " active" : ""}`;
+  return (
+    <div className="app-layout">
+      <aside className="sidebar" aria-label="Primary navigation">
+        <NavLink to="/" className="brand-link">
+          <BrandMark size={26} />
+          <div>
+            <div className="brand-name">TestAfterlife</div>
+            <div className="brand-tag">Test Archaeology Lab</div>
+          </div>
+        </NavLink>
+
+        <nav style={{ display: "grid", gap: "1.1rem" }}>
+          <div className="nav-group">
+            <div className="nav-group-label">Investigation</div>
+            <NavLink to="/overview" className={linkClass}>Overview</NavLink>
+            <NavLink to="/observatory" className={linkClass}>Observatory</NavLink>
+          </div>
+          <div className="nav-group">
+            <div className="nav-group-label">Historical Analysis</div>
+            <NavLink to="/survival" className={linkClass}>Survival Matrix</NavLink>
+            <NavLink to="/graveyard" className={linkClass}>Test Graveyard</NavLink>
+            <NavLink to="/genealogy" className={linkClass}>Genealogy</NavLink>
+            <NavLink to="/assertions" className={linkClass}>Assertions</NavLink>
+          </div>
+          <div className="nav-group">
+            <div className="nav-group-label">Experimentation</div>
+            <NavLink to="/resurrection" className={linkClass}>Resurrection Lab</NavLink>
+            <NavLink to="/recommendations" className={linkClass}>Recommendations</NavLink>
+          </div>
+          <div className="nav-group">
+            <div className="nav-group-label">Workspace</div>
+            <NavLink to="/library" className={linkClass}>Library</NavLink>
+            <NavLink to="/ai" className={linkClass}>AI Assistant</NavLink>
+            <NavLink to="/settings" className={linkClass}>Settings</NavLink>
+          </div>
+        </nav>
+
+        <div className="sidebar-footer">
+          <button type="button" className="btn" onClick={toggleTheme}>
+            Theme: {theme === "dark" ? "Dark" : "Light"}
+          </button>
+          <div>
+            Aditya Raj · MIT License
+            <br />
+            <a href="https://github.com/adityadivine/TestAfterlife" target="_blank" rel="noreferrer">
+              GitHub Repository
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div className="main-area">
+        <header className="topbar">
+          <div className="topbar-meta">
+            <span>
+              <strong>Static Mode</strong> · Repository:{" "}
+              <code className="mono">{demo.repository.name}</code>
+            </span>
+          </div>
+          <span className="badge badge-amber">Synthetic Demo Data</span>
+        </header>
+        <main className="workspace">
+          <Outlet />
+        </main>
       </div>
     </div>
   );
 }
 
 export function App() {
-  const [importMessage, setImportMessage] = useState("");
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+  };
   const demo = SYNTHETIC_DEMO;
 
   return (
     <HashRouter>
-      <div className="layout">
-        <aside className="sidebar" aria-label="Primary navigation">
-          <div>
-            <div className="brand">TestAfterlife</div>
-            <div className="brand-sub">Historical Test Laboratory</div>
-          </div>
-          <nav>
-            <ul className="nav-list">
-              <li>
-                <NavLink to="/" end className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Overview
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/observatory" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Observatory
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/graveyard" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Test Graveyard
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/genealogy" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Genealogy
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/assertions" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Assertions
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/survival" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Survival Matrix
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/resurrection" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Resurrection Lab
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/recommendations" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Recommendations
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/library" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Library
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/ai" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  AI Assistant
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/settings" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
-                  Settings
-                </NavLink>
-              </li>
-            </ul>
-          </nav>
-          <div className="muted" style={{ marginTop: "auto", fontSize: "0.76rem" }}>
-            Aditya Raj · MIT License
-            <br />
-            <a
-              href="https://github.com/adityadivine/TestAfterlife"
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: "inherit" }}
-            >
-              GitHub Repository
-            </a>
-          </div>
-        </aside>
-
-        <main className="main">
-          <div className="mode-banner">
-            <div>
-              <strong>Static Mode</strong> — running locally in browser without a connected engine.
-            </div>
-            <span className="badge badge-synthetic">Synthetic Demo Data</span>
-          </div>
-
-          <Routes>
-            <Route path="/" element={<LandingPage demo={demo} />} />
-            <Route path="/observatory" element={<ObservatoryPage demo={demo} />} />
-            <Route path="/graveyard" element={<GraveyardPage demo={demo} />} />
-            <Route path="/genealogy" element={<GenealogyPage demo={demo} />} />
-            <Route path="/assertions" element={<AssertionsPage demo={demo} />} />
-            <Route path="/survival" element={<SurvivalMatrixPage demo={demo} />} />
-            <Route path="/resurrection" element={<ResurrectionLabPage demo={demo} />} />
-            <Route path="/recommendations" element={<RecommendationsPage demo={demo} />} />
-            <Route path="/ai" element={<AIWorkspacePage demo={demo} />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route
-              path="/library"
-              element={
-                <LibraryPage
-                  demo={demo}
-                  importMessage={importMessage}
-                  setImportMessage={setImportMessage}
-                  onImportError={setImportMessage}
-                />
-              }
-            />
-          </Routes>
-        </main>
-      </div>
+      <Routes>
+        <Route path="/" element={<LandingPage demo={demo} />} />
+        <Route element={<WorkspaceShell theme={theme} toggleTheme={toggleTheme} demo={demo} />}>
+          <Route path="/overview" element={<OverviewPage demo={demo} />} />
+          <Route path="/observatory" element={<ObservatoryPage demo={demo} />} />
+          <Route path="/survival" element={<SurvivalMatrixPage demo={demo} />} />
+          <Route path="/graveyard" element={<GraveyardPage demo={demo} />} />
+          <Route path="/genealogy" element={<GenealogyPage demo={demo} />} />
+          <Route path="/assertions" element={<AssertionsPage demo={demo} />} />
+          <Route path="/resurrection" element={<ResurrectionLabPage demo={demo} />} />
+          <Route path="/recommendations" element={<RecommendationsPage demo={demo} />} />
+          <Route path="/library" element={<LibraryPage demo={demo} />} />
+          <Route path="/ai" element={<AIWorkspacePage demo={demo} />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
+      </Routes>
     </HashRouter>
   );
 }
