@@ -81,3 +81,36 @@ def test_hardened_container_flags_present(tmp_path: Path) -> None:
     assert "--read-only" in cmd
     assert f"--pids-limit={plan.pids_limit}" in cmd
     assert "--rm" in cmd
+
+
+def test_cross_plan_approval_replay_and_image_swap_rejected() -> None:
+    plan_a = _plan()
+    plan_b = _plan()
+    plan_b.id = "exp-sec-2"
+    plan_b.repository_id = "other-repo"
+    plan_b.seal()
+
+    approval_a = ExperimentApproval(
+        plan_id=plan_a.id,
+        plan_digest=plan_a.plan_digest,
+        approved_by="aditya",
+    )
+    # Replaying approval from plan_a against plan_b must fail.
+    with pytest.raises(IsolationError, match="plan_id does not match"):
+        verify_approval(plan_b, approval_a)
+
+    # Swapping container image after sealing invalidates approval (TOCTOU guard).
+    plan_a.container_image = "evil/image:latest"
+    with pytest.raises(IsolationError, match="modified after sealing"):
+        verify_approval(plan_a, approval_a)
+
+    # Swapping resource limits after sealing invalidates approval.
+    plan_c = _plan()
+    approval_c = ExperimentApproval(
+        plan_id=plan_c.id,
+        plan_digest=plan_c.plan_digest,
+        approved_by="aditya",
+    )
+    plan_c.memory_limit = "64g"
+    with pytest.raises(IsolationError, match="modified after sealing"):
+        verify_approval(plan_c, approval_c)
