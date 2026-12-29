@@ -53,3 +53,6 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+filterwarnings = [
+    "ignore:cannot collect test class 'TestEventType':pytest.PytestCollectionWarning",
+]
