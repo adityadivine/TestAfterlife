@@ -33,4 +33,15 @@ describe("TestAfterlife Workbench", () => {
     fireEvent.click(screen.getByRole("link", { name: "Recommendations" }));
     expect(screen.getByRole("heading", { name: "Restoration Recommendations" })).toBeInTheDocument();
   });
+
+  it("renders AI Assistant workspace with offline disclosure", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "AI Assistant" }));
+    expect(
+      screen.getByRole("heading", { name: "AI Investigation Assistant (Optional)" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Local Ollama unavailable in Static Mode/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Explain deletion" }));
+    expect(screen.getByText(/Workflow Preview/i)).toBeInTheDocument();
+  });
 });

@@ -564,6 +564,108 @@ function RecommendationsPage({ demo }: { demo: DemoInvestigation }) {
   );
 }
 
+function AIWorkspacePage({ demo }: { demo: DemoInvestigation }) {
+  const [cutoff, setCutoff] = useState("2026-12-31");
+  const [question, setQuestion] = useState("");
+  const [preview, setPreview] = useState<string | null>(null);
+
+  const runPreview = (q: string) => {
+    setQuestion(q);
+    setPreview(
+      `Local Ollama engine is not connected in Static Mode. ` +
+        `In Connected Mode this query runs through the bounded workflow ` +
+        `(scope: ${demo.repository.name}, historical cutoff: ${cutoff}) ` +
+        `with strict citation validation and PAUSED_FOR_APPROVAL gating before any execution.`,
+    );
+  };
+
+  return (
+    <div>
+      <h1>AI Investigation Assistant (Optional)</h1>
+      <p className="muted">
+        Evidence-grounded local AI workspace powered by Ollama, hybrid RAG (SQLite FTS5 + vector
+        RRF), strict citation validation, and bounded workflows. Deterministic features never require
+        AI.
+      </p>
+      <div className="card">
+        <div className="mode-banner" style={{ marginBottom: "0.75rem" }}>
+          <div>
+            <strong>Status:</strong> Local Ollama unavailable in Static Mode
+          </div>
+          <span className="badge">No Cloud Fallback</span>
+        </div>
+        <div className="toolbar">
+          <label className="muted" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+            Historical cutoff
+            <input
+              aria-label="Historical cutoff date"
+              className="input"
+              type="date"
+              value={cutoff}
+              onChange={(e) => setCutoff(e.target.value)}
+            />
+          </label>
+        </div>
+        <div className="toolbar">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => runPreview("Why was test_session_expiration deleted?")}
+          >
+            Explain deletion
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => runPreview("Explain the status_code == 201 -> < 400 assertion change")}
+          >
+            Investigate assertion change
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => runPreview("Resurrect and execute test_session_expiration")}
+          >
+            Propose experiment (approval-gated)
+          </button>
+        </div>
+        <div className="toolbar">
+          <input
+            aria-label="AI investigation question"
+            className="input"
+            style={{ flex: 1, minWidth: "220px" }}
+            placeholder="Ask an evidence-grounded question..."
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+          />
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => runPreview(question || "Summarize deleted tests")}
+          >
+            Preview Workflow
+          </button>
+        </div>
+        {preview && (
+          <div className="card" style={{ marginBottom: 0 }}>
+            <h2>Workflow Preview</h2>
+            <p className="muted" style={{ marginBottom: 0 }}>
+              {preview}
+            </p>
+          </div>
+        )}
+      </div>
+      <div className="card">
+        <h2>Offline Local Setup (Optional)</h2>
+        <pre>{`ollama serve
+ollama list
+# Install optional Python AI dependencies only when desired:
+cd engine && uv sync --extra ai`}</pre>
+      </div>
+    </div>
+  );
+}
+
 function SettingsPage() {
   return (
     <div>
@@ -650,6 +752,11 @@ export function App() {
                 </NavLink>
               </li>
               <li>
+                <NavLink to="/ai" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+                  AI Assistant
+                </NavLink>
+              </li>
+              <li>
                 <NavLink to="/settings" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
                   Settings
                 </NavLink>
@@ -687,6 +794,7 @@ export function App() {
             <Route path="/survival" element={<SurvivalMatrixPage demo={demo} />} />
             <Route path="/resurrection" element={<ResurrectionLabPage demo={demo} />} />
             <Route path="/recommendations" element={<RecommendationsPage demo={demo} />} />
+            <Route path="/ai" element={<AIWorkspacePage demo={demo} />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route
               path="/library"
