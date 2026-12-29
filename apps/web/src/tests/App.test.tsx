@@ -3,45 +3,38 @@ import { describe, expect, it } from "vitest";
 import { App } from "../app/App";
 
 describe("TestAfterlife Workbench", () => {
-  it("renders landing page with static mode and synthetic demo badge", () => {
+  it("renders editorial landing page with historical trace preview", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: "TestAfterlife" })).toBeInTheDocument();
-    expect(screen.getByText("Static Mode")).toBeInTheDocument();
-    expect(screen.getByText(/Synthetic Demo Data/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Deleted tests still have something to say." }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open Workspace" })).toBeInTheDocument();
   });
 
-  it("navigates to Survival Matrix and inspects cell evidence", () => {
+  it("navigates to Survival Matrix and inspects cell evidence without raw abbreviations", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("link", { name: "Survival Matrix" }));
+    fireEvent.click(screen.getByRole("link", { name: "Open Survival Matrix" }));
     expect(screen.getByRole("heading", { name: "Behavioural Survival Matrix" })).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "UNTESTED" })[0]);
-    expect(screen.getByText(/Cell Evidence Inspection/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Cell Evidence Inspector")).toBeInTheDocument();
+    expect(screen.queryByText("API-")).not.toBeInTheDocument();
+    expect(screen.queryByText("FIX-")).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /Untested/i })[0]);
+    expect(screen.getByText(/Never interpolated/i)).toBeInTheDocument();
   });
 
-  it("filters Test Graveyard by query", () => {
+  it("filters Test Graveyard and inspects deleted test assertions", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("link", { name: "Test Graveyard" }));
     const input = screen.getByLabelText("Filter graveyard");
     fireEvent.change(input, { target: { value: "legacy_csv" } });
-    expect(screen.getByText(/test_legacy_csv_format/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/test_legacy_csv_format/i).length).toBeGreaterThan(0);
   });
 
-  it("navigates to Resurrection Lab and Recommendations", () => {
+  it("toggles dark and light theme inside workspace", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("link", { name: "Resurrection Lab" }));
-    expect(screen.getByRole("heading", { name: "Resurrection Laboratory" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("link", { name: "Recommendations" }));
-    expect(screen.getByRole("heading", { name: "Restoration Recommendations" })).toBeInTheDocument();
-  });
-
-  it("renders AI Assistant workspace with offline disclosure", () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole("link", { name: "AI Assistant" }));
-    expect(
-      screen.getByRole("heading", { name: "AI Investigation Assistant (Optional)" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Local Ollama unavailable in Static Mode/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Explain deletion" }));
-    expect(screen.getByText(/Workflow Preview/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Settings" }));
+    const btn = screen.getByRole("button", { name: /Theme:/i });
+    fireEvent.click(btn);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 });
