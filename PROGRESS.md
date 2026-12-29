@@ -1,15 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M18 — Local AI foundation (complete, opening PR)
-- **Current Branch:** `feat/m18-local-ai-foundation`
+- **Current Milestone:** M19 — Hybrid RAG and historical cutoffs (complete, opening PR)
+- **Current Branch:** `feat/m19-hybrid-rag`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `f9adfa1` (`origin/main`, M17 squash merge #19)
+- **Latest Known Remote Commit:** `63d847e` (`origin/main`, M18 squash merge #20)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M17
+- **CI Status:** Green on M18
 
 ## Completed Work
-- M00 (`#1`) through M17 (`#19`) squash merged to `main` (including GitHub Pages `#13`).
-- M18: Optional local AI foundation (`ai/models/ollama.py` loopback-only Ollama HTTP client, `ai/models/embeddings.py` `EmbeddingProvider` protocol + non-semantic `DeterministicHashEmbedder`, cosine similarity) with unit tests.
+- M00 (`#1`) through M18 (`#20`) squash merged to `main`.
+- M19: Hybrid evidence index (`ai/retrieval/hybrid_index.py`) combining SQLite FTS5 keyword search + vector cosine similarity via Reciprocal Rank Fusion (RRF), sensitive file exclusion, secret redaction, persistence/reopen, and strict historical cutoff filtering.
+- M19: Unit tests (`tests/unit/test_hybrid_rag.py`).
 
 ## Remaining Work
 - M18–M22: Optional local AI (Ollama provider, hybrid RAG with FAISS + FTS5 + historical cutoffs, LangChain grounded QA chains, LangGraph bounded workflows, AI frontend workspace).
