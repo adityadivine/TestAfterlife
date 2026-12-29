@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { HashRouter, NavLink, Outlet, Route, Routes } from "react-router-dom";
+import { HashRouter, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
 import {
   SYNTHETIC_DEMO,
@@ -65,15 +65,23 @@ function StatusLabel({ status }: { status: SurvivalCellStatus }) {
 function PublicHeader({
   theme,
   toggleTheme,
-  showSectionLinks = false,
 }: {
   theme: "light" | "dark";
   toggleTheme: () => void;
-  showSectionLinks?: boolean;
 }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
   const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    if (location.pathname === "/") {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    navigate("/");
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
   };
 
   return (
@@ -84,18 +92,12 @@ function PublicHeader({
           <span>TestAfterlife</span>
         </NavLink>
         <nav className="site-nav" aria-label="Product navigation">
-          {showSectionLinks ? (
-            <>
-              <button type="button" className="nav-link-btn" onClick={() => scrollToSection("product")}>
-                Product
-              </button>
-              <button type="button" className="nav-link-btn" onClick={() => scrollToSection("how-it-works")}>
-                How it works
-              </button>
-            </>
-          ) : (
-            <NavLink to="/">Home</NavLink>
-          )}
+          <button type="button" className="nav-link-btn" onClick={() => scrollToSection("product")}>
+            Product
+          </button>
+          <button type="button" className="nav-link-btn" onClick={() => scrollToSection("how-it-works")}>
+            How it works
+          </button>
           <NavLink to="/about">About</NavLink>
           <NavLink to="/contact">Contact us</NavLink>
           <NavLink to="/docs">Documentation</NavLink>
@@ -160,16 +162,9 @@ function PublicFooter() {
   );
 }
 
-function AboutPage({
-  theme,
-  toggleTheme,
-}: {
-  theme: "light" | "dark";
-  toggleTheme: () => void;
-}) {
+function AboutPage() {
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
-      <PublicHeader theme={theme} toggleTheme={toggleTheme} />
       <main>
         <section className="site-section">
           <div className="hero-block">
@@ -242,13 +237,7 @@ function AboutPage({
   );
 }
 
-function ContactPage({
-  theme,
-  toggleTheme,
-}: {
-  theme: "light" | "dark";
-  toggleTheme: () => void;
-}) {
+function ContactPage() {
   const [name, setName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -283,7 +272,6 @@ function ContactPage({
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
-      <PublicHeader theme={theme} toggleTheme={toggleTheme} />
       <main>
         <section className="site-section">
           <div className="hero-block">
@@ -422,15 +410,7 @@ function ContactPage({
   );
 }
 
-function LandingPage({
-  demo,
-  theme,
-  toggleTheme,
-}: {
-  demo: DemoInvestigation;
-  theme: "light" | "dark";
-  toggleTheme: () => void;
-}) {
+function LandingPage({ demo }: { demo: DemoInvestigation }) {
   const [selectedRev, setSelectedRev] = useState("v3.0");
   const sampleRow = demo.survivalRows[0];
   const sampleStatus = sampleRow.cells[selectedRev] ?? "NOT_EXECUTED";
@@ -438,8 +418,6 @@ function LandingPage({
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
-      <PublicHeader theme={theme} toggleTheme={toggleTheme} showSectionLinks />
-
       <main>
         {/* Hero */}
         <section className="site-section">
@@ -1568,35 +1546,19 @@ uv run testafterlife serve --port 8000`}</pre>
   );
 }
 
-function WorkspaceShell({
-  theme,
-  toggleTheme,
-  demo,
-}: {
-  theme: "light" | "dark";
-  toggleTheme: () => void;
-  demo: DemoInvestigation;
-}) {
+function WorkspaceShell({ demo }: { demo: DemoInvestigation }) {
   const cls = ({ isActive }: { isActive: boolean }) => `ws-nav-link${isActive ? " active" : ""}`;
   return (
     <div className="ws-shell">
-      <header className="ws-topbar">
+      <div className="ws-topbar">
         <div className="ws-topbar-left">
-          <NavLink to="/" className="wordmark" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-            <BrandMark size={16} />
-            <span>TestAfterlife</span>
-          </NavLink>
-          <span className="meta-text">/</span>
-          <span className="mono meta-text">{demo.repository.name}</span>
+          <span className="meta-text">Repository:</span>
+          <span className="mono" style={{ fontSize: "13px", fontWeight: 500 }}>{demo.repository.name}</span>
         </div>
         <div className="ws-topbar-right">
           <span className="meta-text">Static mode · Synthetic demo</span>
-          <NavLink to="/docs" style={{ color: "var(--text-secondary)" }}>Docs</NavLink>
-          <button type="button" className="btn-secondary" style={{ padding: "0.3rem 0.65rem", fontSize: "13px" }} onClick={toggleTheme}>
-            {theme === "light" ? "Dark" : "Light"}
-          </button>
         </div>
-      </header>
+      </div>
       <div className="ws-body">
         <aside className="ws-sidebar" aria-label="Workspace navigation">
           <nav className="ws-nav-section">
@@ -1664,11 +1626,12 @@ export function App() {
 
   return (
     <HashRouter>
+      <PublicHeader theme={theme} toggleTheme={toggleTheme} />
       <Routes>
-        <Route path="/" element={<LandingPage demo={demo} theme={theme} toggleTheme={toggleTheme} />} />
-        <Route path="/about" element={<AboutPage theme={theme} toggleTheme={toggleTheme} />} />
-        <Route path="/contact" element={<ContactPage theme={theme} toggleTheme={toggleTheme} />} />
-        <Route element={<WorkspaceShell theme={theme} toggleTheme={toggleTheme} demo={demo} />}>
+        <Route path="/" element={<LandingPage demo={demo} />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route element={<WorkspaceShell demo={demo} />}>
           <Route path="/overview" element={<OverviewPage demo={demo} />} />
           <Route path="/observatory" element={<ObservatoryPage demo={demo} />} />
           <Route path="/survival" element={<SurvivalMatrixPage demo={demo} />} />
@@ -1682,7 +1645,7 @@ export function App() {
           <Route path="/docs" element={<DocsPage />} />
           <Route path="/settings" element={<SettingsPage theme={theme} toggleTheme={toggleTheme} />} />
         </Route>
-        <Route path="*" element={<LandingPage demo={demo} theme={theme} toggleTheme={toggleTheme} />} />
+        <Route path="*" element={<LandingPage demo={demo} />} />
       </Routes>
     </HashRouter>
   );
