@@ -49,6 +49,9 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
@@ -202,7 +205,7 @@ pre {
   font-size: 14px;
 }
 
-.site-nav a,
+.site-nav a:not(.btn-primary):not(.btn-secondary),
 .site-nav .nav-link-btn {
   color: var(--text-secondary);
   font-weight: 500;
@@ -213,19 +216,23 @@ pre {
   cursor: pointer;
 }
 
-.site-nav a:hover,
+.site-nav a:not(.btn-primary):not(.btn-secondary):hover,
 .site-nav .nav-link-btn:hover {
   color: var(--text);
   text-decoration: none;
 }
 
 .site-nav a.btn-primary {
+  background: var(--action);
   color: var(--action-text);
+  border: 1px solid var(--action);
+  padding: 0.55rem 1rem;
 }
 
 .site-nav a.btn-primary:hover {
   color: var(--action-text);
   opacity: 0.9;
+  text-decoration: none;
 }
 
 .site-section {
@@ -500,6 +507,11 @@ pre {
   align-items: start;
 }
 
+.ws-split > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .ws-inspector {
   border-left: 1px solid var(--border);
   padding-left: 1.75rem;
@@ -519,6 +531,7 @@ pre {
 
 /* Analytical Tables & Survival Matrix (NO coloured cell backgrounds or individual cell borders) */
 .data-table-wrap {
+  width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
@@ -710,25 +723,32 @@ pre {
   .ws-main {
     padding: 1.25rem 1rem 2.5rem;
   }
+  .site-header {
+    position: relative;
+  }
   .site-header-inner,
   .site-section,
   .site-footer {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
   .site-header-inner {
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.65rem;
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
   }
   .site-nav {
-    gap: 0.65rem 0.9rem;
+    width: 100%;
+    gap: 0.5rem 0.9rem;
     flex-wrap: wrap;
     font-size: 13px;
   }
   .demo-surface {
-    padding: 1.25rem 1rem;
+    padding: 1.25rem 0.85rem;
+    margin-left: 0;
+    margin-right: 0;
+    max-width: 100%;
   }
   .steps-list,
   .diff-pair {
