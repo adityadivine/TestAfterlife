@@ -5,6 +5,7 @@ import { App } from "../app/App";
 describe("TestAfterlife Product Experience", () => {
   beforeEach(() => {
     window.location.hash = "#/";
+    window.scrollTo = vi.fn();
     document.documentElement.setAttribute("data-theme", "light");
   });
 

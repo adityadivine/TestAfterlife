@@ -46,6 +46,60 @@ const STATUS_META: Record<
   },
 };
 
+const ENUM_LABELS: Record<string, string> = {
+  DOCUMENTED_UNCATEGORIZED: "Documented (uncategorized)",
+  FEATURE_REMOVED: "Feature removed",
+  TEST_FLAKY: "Flaky test",
+  UNKNOWN_REASON: "Unknown reason",
+  PROVABLY_WEAKER_WITHIN_SUPPORTED_DOMAIN: "Weakened (supported domain)",
+  PROVABLY_STRONGER_WITHIN_SUPPORTED_DOMAIN: "Strengthened (supported domain)",
+  INCOMPARABLE: "Incomparable",
+  TEST_RENAMED: "Renamed",
+  TEST_SPLIT: "Split",
+  TEST_MERGED: "Merged",
+  split_candidate: "Split candidate",
+  assertion_symbol_overlap: "Assertion symbol overlap",
+  rename_similarity: "Rename similarity",
+  INVESTIGATE_BEHAVIOURAL_CHANGE: "Investigate change",
+  LIKELY_OBSOLETE_WITH_EVIDENCE: "Likely obsolete",
+  RESTORATION_CANDIDATE: "Restoration candidate",
+};
+
+function humanizeEnum(value: string): string {
+  return ENUM_LABELS[value] ?? value.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+}
+
+function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <button
+      type="button"
+      className="btn-secondary"
+      style={{ padding: "0.2rem 0.55rem", fontSize: "12px" }}
+      onClick={() => void handleCopy()}
+    >
+      {copied ? "Copied" : label}
+    </button>
+  );
+}
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 function StatusLabel({ status }: { status: SurvivalCellStatus }) {
   const m = STATUS_META[status];
   return (
@@ -220,14 +274,33 @@ function AboutPage() {
               </div>
             </div>
             <div className="editorial-visual">
-              <div className="meta-text" style={{ marginBottom: "0.35rem" }}>Project details</div>
-              <div className="mono" style={{ fontSize: "13px", lineHeight: 1.8 }}>
-                Repository: github.com/adityadivine/TestAfterlife
-                <br />
-                License: MIT
-                <br />
-                Modes: Static (browser) &amp; Connected (local Python engine)
-              </div>
+              <div className="meta-text" style={{ marginBottom: "0.65rem" }}>Project details</div>
+              <ul className="spec-list">
+                <li>
+                  <span className="meta-text">Repository</span>
+                  <a
+                    href="https://github.com/adityadivine/TestAfterlife"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mono"
+                    style={{ fontSize: "13px" }}
+                  >
+                    adityadivine/TestAfterlife
+                  </a>
+                </li>
+                <li>
+                  <span className="meta-text">License</span>
+                  <span>MIT (Open source)</span>
+                </li>
+                <li>
+                  <span className="meta-text">Modes</span>
+                  <span>Static (browser) &amp; Connected (local engine)</span>
+                </li>
+                <li>
+                  <span className="meta-text">External APIs</span>
+                  <span>None required</span>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
@@ -296,7 +369,7 @@ function ContactPage() {
           </div>
 
           <div className="contact-grid">
-            <div className="contact-card">
+            <div className="contact-card" style={{ alignSelf: "start" }}>
               <h2 className="contact-card-title">Direct channels</h2>
               <p className="meta-text" style={{ margin: 0 }}>
                 Maintainer contact details and public profiles.
@@ -433,7 +506,7 @@ function ContactPage() {
                     Send via Gmail
                   </button>
                   <button type="button" className="btn-secondary" onClick={openMailApp}>
-                    Open Mail app (Apple Mail)
+                    Open default mail app
                   </button>
                 </div>
                 <span className="meta-text">Replies go to your email</span>
@@ -560,10 +633,16 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
                 <p style={{ fontSize: "14px", color: "var(--text-secondary)", margin: "0 0 1rem" }}>
                   {STATUS_META[sampleStatus].summary}
                 </p>
-                <div className="meta-text" style={{ marginBottom: "0.4rem" }}>
-                  Original historical assertion
+                <div className="code-head">
+                  <span className="meta-text">Original historical assertion</span>
+                  <CopyButton text={sampleTest.assertions.join("\n")} />
                 </div>
                 <pre>{sampleTest.assertions.join("\n")}</pre>
+                <div style={{ marginTop: "0.85rem" }}>
+                  <NavLink to="/survival" style={{ fontSize: "13.5px" }}>
+                    Inspect full Survival Matrix →
+                  </NavLink>
+                </div>
               </aside>
             </div>
           </div>
@@ -588,28 +667,46 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
               <NavLink to="/graveyard">Open Test Graveyard →</NavLink>
             </div>
             <div className="editorial-visual">
-              <div className="mono" style={{ fontSize: "13px", marginBottom: "0.4rem" }}>
-                {sampleTest.name}
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.4rem" }}>
+                <span className="mono" style={{ fontSize: "13px", fontWeight: 600 }}>
+                  {sampleTest.name}
+                </span>
+                <span className="meta-text" title={sampleTest.category}>
+                  {humanizeEnum(sampleTest.category)}
+                </span>
               </div>
-              <div className="meta-text" style={{ marginBottom: "0.75rem" }}>
-                {sampleTest.introducedCommit} → {sampleTest.deletedCommit} ·{" "}
-                {sampleTest.commitSubject} ({sampleTest.category})
+              <div className="meta-text" style={{ marginBottom: "0.65rem" }}>
+                <span className="mono">{sampleTest.introducedCommit} → {sampleTest.deletedCommit}</span> · {sampleTest.commitSubject}
               </div>
               <pre>{sampleTest.assertions.join("\n")}</pre>
             </div>
           </div>
 
-          <div className="editorial-row reverse">
+          <div className="editorial-row">
             <div className="editorial-visual">
-              <div className="mono" style={{ fontSize: "13px", marginBottom: "0.5rem" }}>
-                v1.0:test_rounding → split_candidate (ambiguous)
-              </div>
-              <div className="meta-text" style={{ marginBottom: "0.35rem" }}>
-                · v2.0:test_rounding_a (assertion_symbol_overlap)
-              </div>
-              <div className="meta-text">
-                · v2.0:test_rounding_b (assertion_symbol_overlap)
-              </div>
+              <svg
+                role="img"
+                aria-label="Example ambiguous split lineage"
+                viewBox="0 0 460 128"
+                style={{ width: "100%", height: "auto", display: "block" }}
+              >
+                <defs>
+                  <marker id="mini-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                    <path d="M0 0L7 3.5L0 7Z" fill="var(--status-warn)" />
+                  </marker>
+                </defs>
+                <path d="M168 64 C215 64, 225 32, 272 32" fill="none" stroke="var(--status-warn)" strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#mini-arrow)" />
+                <path d="M168 64 C215 64, 225 96, 272 96" fill="none" stroke="var(--status-warn)" strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#mini-arrow)" />
+                <rect x="8" y="42" width="160" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.2" />
+                <text x="88" y="61" textAnchor="middle" fill="var(--text)" fontSize="11.5" fontFamily="var(--mono)" fontWeight="600">v1.0:test_rounding</text>
+                <text x="88" y="77" textAnchor="middle" fill="var(--muted)" fontSize="10" fontFamily="var(--sans)">Origin</text>
+                <rect x="278" y="10" width="174" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.2" />
+                <text x="365" y="29" textAnchor="middle" fill="var(--text)" fontSize="11.5" fontFamily="var(--mono)" fontWeight="600">v2.0:test_rounding_a</text>
+                <text x="365" y="45" textAnchor="middle" fill="var(--status-warn)" fontSize="10" fontFamily="var(--sans)">Split candidate (ambiguous)</text>
+                <rect x="278" y="74" width="174" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.2" />
+                <text x="365" y="93" textAnchor="middle" fill="var(--text)" fontSize="11.5" fontFamily="var(--mono)" fontWeight="600">v2.0:test_rounding_b</text>
+                <text x="365" y="109" textAnchor="middle" fill="var(--status-warn)" fontSize="10" fontFamily="var(--sans)">Split candidate (ambiguous)</text>
+              </svg>
             </div>
             <div>
               <h3>Explore historical test genealogy</h3>
@@ -634,25 +731,33 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
               <NavLink to="/assertions">Open Assertion Archaeology →</NavLink>
             </div>
             <div className="editorial-visual">
-              <div className="mono meta-text" style={{ marginBottom: "0.5rem" }}>
-                {demo.assertions[0].testName} · {demo.assertions[0].revisionRange}
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.6rem" }}>
+                <span className="mono meta-text">{demo.assertions[0].testName}</span>
+                <span className="status-icon-ASSERTION_FAILURE" style={{ fontSize: "12.5px", fontWeight: 600 }} title={demo.assertions[0].classification}>
+                  {humanizeEnum(demo.assertions[0].classification)}
+                </span>
               </div>
-              <pre>{`- ${demo.assertions[0].before}\n+ ${demo.assertions[0].after}`}</pre>
-              <div className="meta-text" style={{ marginTop: "0.5rem" }}>
-                {demo.assertions[0].classification}
+              <div className="diff-box">
+                <div className="diff-box-head">{demo.assertions[0].revisionRange}</div>
+                <pre style={{ marginTop: 0, border: "none", background: "transparent" }}>
+                  <span className="diff-line-del">- {demo.assertions[0].before}</span>
+                  {"\n"}
+                  <span className="diff-line-add">+ {demo.assertions[0].after}</span>
+                </pre>
               </div>
             </div>
           </div>
 
-          <div className="editorial-row reverse">
+          <div className="editorial-row">
             <div className="editorial-visual">
-              <div className="mono" style={{ fontSize: "13px", lineHeight: 1.7 }}>
-                Isolation: --network=none --cap-drop=ALL
-                <br />
-                User: 65534:65534 · Rootfs: read-only
-                <br />
-                Approval: immutable SHA-256 plan digest
-              </div>
+              <div className="meta-text" style={{ marginBottom: "0.5rem" }}>Container isolation policy</div>
+              <ul className="spec-list">
+                <li><span className="meta-text">Network</span><span className="mono" style={{ fontSize: "12.5px" }}>--network=none</span></li>
+                <li><span className="meta-text">Capabilities</span><span className="mono" style={{ fontSize: "12.5px" }}>--cap-drop=ALL</span></li>
+                <li><span className="meta-text">Runtime user</span><span className="mono" style={{ fontSize: "12.5px" }}>65534:65534 (unprivileged)</span></li>
+                <li><span className="meta-text">Root filesystem</span><span className="mono" style={{ fontSize: "12.5px" }}>read-only</span></li>
+                <li><span className="meta-text">Approval gate</span><span className="mono" style={{ fontSize: "12.5px" }}>Immutable SHA-256 digest</span></li>
+              </ul>
             </div>
             <div>
               <h3>Reproduce historical outcomes safely</h3>
@@ -798,7 +903,10 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
               </div>
             </div>
             <div>
-              <h3 style={{ fontSize: "17px", margin: "0 0 0.5rem" }}>Install local engine</h3>
+              <div className="code-head">
+                <h3 style={{ fontSize: "17px", margin: 0 }}>Install local engine</h3>
+                <CopyButton text={"cd engine\nuv sync --extra dev\nuv run testafterlife doctor\nuv run testafterlife scan .. --max-commits 25"} />
+              </div>
               <pre>{`cd engine
 uv sync --extra dev
 uv run testafterlife doctor
@@ -1060,15 +1168,30 @@ function SurvivalMatrixPage({ demo }: { demo: DemoInvestigation }) {
               {selected.rev}
             </span>
           </div>
-          <p style={{ fontSize: "14px", color: "var(--text-secondary)", margin: "0 0 1.25rem" }}>
+          <p style={{ fontSize: "14px", color: "var(--text-secondary)", margin: "0 0 1rem" }}>
             {meta.summary}
           </p>
-          <div className="meta-text" style={{ display: "grid", gap: "0.4rem" }}>
-            <div>
-              Lineage: <code className="mono">{selected.lineageId}</code>
-            </div>
-            <div>Provenance: Synthetic demonstration</div>
-            <div>Interpolation: Disabled (sampled revisions only)</div>
+          {(() => {
+            const matched = demo.graveyard.find((g) => g.name.toLowerCase().includes(selected.testName.toLowerCase().split(" ")[0])) ?? demo.graveyard[0];
+            return (
+              <div style={{ marginBottom: "1rem" }}>
+                <div className="code-head">
+                  <span className="meta-text">Historical assertion</span>
+                  <CopyButton text={matched.assertions.join("\n")} />
+                </div>
+                <pre style={{ fontSize: "12.5px" }}>{matched.assertions.join("\n")}</pre>
+              </div>
+            );
+          })()}
+          <ul className="spec-list" style={{ marginBottom: "1rem" }}>
+            <li><span className="meta-text">Lineage</span><code className="mono" style={{ fontSize: "12px" }}>{selected.lineageId}</code></li>
+            <li><span className="meta-text">Provenance</span><span>Synthetic demo</span></li>
+            <li><span className="meta-text">Interpolation</span><span>Disabled (sampled only)</span></li>
+          </ul>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", fontSize: "13px" }}>
+            <NavLink to="/graveyard">Graveyard →</NavLink>
+            <NavLink to="/genealogy">Genealogy →</NavLink>
+            <NavLink to="/assertions">Assertions →</NavLink>
           </div>
         </aside>
       </div>
@@ -1149,7 +1272,9 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
                     </div>
                   </td>
                   <td className="mono">{item.framework}</td>
-                  <td className="meta-text" style={{ overflowWrap: "anywhere" }}>{item.category}</td>
+                  <td className="meta-text" style={{ whiteSpace: "nowrap" }} title={item.category}>
+                    {humanizeEnum(item.category)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1160,14 +1285,18 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
             <div className="meta-text" style={{ marginBottom: "0.25rem" }}>
               Deleted test details
             </div>
-            <h2 className="mono" style={{ fontSize: "14px", fontWeight: 600, margin: "0 0 0.75rem", overflowWrap: "anywhere" }}>
+            <h2 className="mono" style={{ fontSize: "14px", fontWeight: 600, margin: "0 0 0.5rem", overflowWrap: "anywhere" }}>
               {active.name}
             </h2>
+            <div className="meta-text" style={{ marginBottom: "0.75rem" }} title={active.category}>
+              {humanizeEnum(active.category)} · <span className="mono">{active.introducedCommit} → {active.deletedCommit}</span>
+            </div>
             <p style={{ fontSize: "14px", color: "var(--text-secondary)", margin: "0 0 1rem" }}>
               {active.commitSubject || "(No commit message recorded)"}
             </p>
-            <div className="meta-text" style={{ marginBottom: "0.4rem" }}>
-              Historical assertions
+            <div className="code-head">
+              <span className="meta-text">Historical assertions</span>
+              <CopyButton text={active.assertions.join("\n")} />
             </div>
             <pre>{active.assertions.join("\n")}</pre>
           </aside>
@@ -1187,58 +1316,89 @@ function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
           lines mark deterministic matches; dashed lines preserve uncertainty.
         </p>
       </header>
-      <div style={{ display: "grid", gap: "2.5rem" }}>
+      <div style={{ display: "grid", gap: "1.75rem" }}>
         {demo.lineages.map((lin) => {
           const nodes = Array.from(new Set(lin.edges.flatMap((e) => [e.from, e.to])));
-          const colGap = nodes.length > 1 ? 260 : 0;
-          const height = lin.edges.length > 1 ? 148 : 96;
+          const isBranching = lin.edges.length > 1;
+          const height = isBranching ? 168 : 96;
+          const boxW = 220;
+          const boxH = 48;
           const pos: Record<string, { x: number; y: number }> = {};
           nodes.forEach((id, i) => {
-            const isSplit = nodes.length >= 3 && i >= 1;
-            pos[id] = { x: 90 + (isSplit && i === 2 ? colGap : i * colGap), y: isSplit ? (i === 1 ? 38 : 104) : height / 2 };
+            if (isBranching && i >= 1) {
+              pos[id] = { x: 470, y: i === 1 ? 18 : 102 };
+            } else {
+              pos[id] = { x: i === 0 ? 18 : 470, y: (height - boxH) / 2 };
+            }
           });
           return (
-            <section key={lin.id} style={{ borderBottom: "1px solid var(--border)", paddingBottom: "2rem" }}>
-              <h2 className="mono" style={{ fontSize: "16px", fontWeight: 600, margin: "0 0 0.25rem" }}>
-                {lin.name}{" "}
-                <span className="meta-text" style={{ fontWeight: 400, fontFamily: "var(--sans)" }}>
-                  · {lin.status}
-                </span>
-              </h2>
+            <section key={lin.id} className="contact-card">
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem", marginBottom: "0.75rem" }}>
+                <h2 className="mono" style={{ fontSize: "15.5px", fontWeight: 600, margin: 0 }}>
+                  {lin.name}
+                </h2>
+                <span className="meta-text">{humanizeEnum(lin.status)}</span>
+              </div>
               <svg
                 role="img"
                 aria-label={`Lineage diagram for ${lin.name}`}
-                viewBox={`0 0 640 ${height}`}
-                style={{ width: "100%", maxWidth: "680px", height: "auto", display: "block", margin: "0.75rem 0" }}
+                viewBox={`0 0 710 ${height}`}
+                style={{ width: "100%", height: "auto", display: "block", marginBottom: "1rem" }}
               >
+                <defs>
+                  <marker id={`arrow-ok-${lin.id}`} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                    <path d="M0 0L7 3.5L0 7Z" fill="var(--status-pass)" />
+                  </marker>
+                  <marker id={`arrow-amb-${lin.id}`} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                    <path d="M0 0L7 3.5L0 7Z" fill="var(--status-warn)" />
+                  </marker>
+                </defs>
                 {lin.edges.map((e, i) => {
                   const a = pos[e.from];
                   const b = pos[e.to];
                   if (!a || !b) return null;
+                  const x1 = a.x + boxW;
+                  const y1 = a.y + boxH / 2;
+                  const x2 = b.x - 2;
+                  const y2 = b.y + boxH / 2;
+                  const mx = (x1 + x2) / 2;
+                  const my = (y1 + y2) / 2;
+                  const pathD = `M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
                   return (
                     <g key={i}>
-                      <line
-                        x1={a.x + 8}
-                        y1={a.y}
-                        x2={b.x - 8}
-                        y2={b.y}
+                      <path
+                        d={pathD}
+                        fill="none"
                         stroke={e.ambiguous ? "var(--status-warn)" : "var(--status-pass)"}
                         strokeWidth="1.75"
                         strokeDasharray={e.ambiguous ? "5 4" : undefined}
+                        markerEnd={`url(#arrow-${e.ambiguous ? "amb" : "ok"}-${lin.id})`}
                       />
-                      <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 8} textAnchor="middle" fill="var(--muted)" fontSize="11.5" fontFamily="var(--mono)">
-                        {e.relation}
+                      <text
+                        x={mx}
+                        y={my - (isBranching ? (i === 0 ? 12 : -18) : 10)}
+                        textAnchor="middle"
+                        fill={e.ambiguous ? "var(--status-warn)" : "var(--status-pass)"}
+                        fontSize="11.5"
+                        fontWeight="600"
+                        fontFamily="var(--sans)"
+                        style={{ paintOrder: "stroke", stroke: "var(--surface)", strokeWidth: "6px" }}
+                      >
+                        {humanizeEnum(e.relation)}
                       </text>
                     </g>
                   );
                 })}
-                {nodes.map((id) => {
+                {nodes.map((id, i) => {
                   const p = pos[id];
                   return (
                     <g key={id}>
-                      <circle cx={p.x} cy={p.y} r="6.5" fill="var(--surface)" stroke="var(--text)" strokeWidth="2" />
-                      <text x={p.x} y={p.y + 22} textAnchor="middle" fill="var(--text)" fontSize="12" fontFamily="var(--mono)">
+                      <rect x={p.x} y={p.y} width={boxW} height={boxH} rx="6" fill="var(--surface-secondary)" stroke="var(--border)" strokeWidth="1.25" />
+                      <text x={p.x + boxW / 2} y={p.y + 22} textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="600" fontFamily="var(--mono)">
                         {id}
+                      </text>
+                      <text x={p.x + boxW / 2} y={p.y + 38} textAnchor="middle" fill="var(--muted)" fontSize="10.5" fontFamily="var(--sans)">
+                        {i === 0 ? "Origin revision" : isBranching ? "Candidate branch" : "Target revision"}
                       </text>
                     </g>
                   );
@@ -1251,18 +1411,20 @@ function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
                       <th>From</th>
                       <th>Relation</th>
                       <th>To</th>
-                      <th>Signals</th>
-                      <th>Ambiguity</th>
+                      <th>Evidence signals</th>
+                      <th>Confidence</th>
                     </tr>
                   </thead>
                   <tbody>
                     {lin.edges.map((e, i) => (
                       <tr key={i}>
-                        <td className="mono">{e.from}</td>
-                        <td className="mono">{e.relation}</td>
-                        <td className="mono">{e.to}</td>
-                        <td>{e.signals.join(", ")}</td>
-                        <td className="meta-text">{e.ambiguous ? "Preserved (uncertain)" : "Confirmed"}</td>
+                        <td className="mono" style={{ fontSize: "13px" }}>{e.from}</td>
+                        <td title={e.relation}>{humanizeEnum(e.relation)}</td>
+                        <td className="mono" style={{ fontSize: "13px" }}>{e.to}</td>
+                        <td>{e.signals.map(humanizeEnum).join(", ")}</td>
+                        <td className={e.ambiguous ? "status-icon-TARGET_API_UNAVAILABLE" : "status-icon-PASS"} style={{ fontWeight: 500 }}>
+                          {e.ambiguous ? "Ambiguous (preserved)" : "Deterministic match"}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -1277,6 +1439,18 @@ function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
 }
 
 function AssertionsPage({ demo }: { demo: DemoInvestigation }) {
+  const [query, setQuery] = useState("");
+  const filtered = demo.assertions.filter((a) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      a.testName.toLowerCase().includes(q) ||
+      a.before.toLowerCase().includes(q) ||
+      a.after.toLowerCase().includes(q) ||
+      a.classification.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div>
       <header className="ws-header">
@@ -1285,27 +1459,52 @@ function AssertionsPage({ demo }: { demo: DemoInvestigation }) {
           Readable side-by-side assertion comparisons within conservative deterministic domains.
         </p>
       </header>
-      <div style={{ display: "grid", gap: "2rem" }}>
-        {demo.assertions.map((a) => (
-          <section key={a.id} style={{ borderBottom: "1px solid var(--border)", paddingBottom: "1.75rem" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem" }}>
-              <div className="mono" style={{ fontSize: "14px", fontWeight: 600 }}>
-                {a.testName}
+      <div className="toolbar">
+        <input
+          aria-label="Filter assertions"
+          className="input toolbar-input"
+          placeholder="Search test, expression, or verdict..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      <div style={{ display: "grid", gap: "1.5rem" }}>
+        {filtered.map((a) => {
+          const [beforeRev, afterRev] = a.revisionRange.split("→").map((s) => s.trim());
+          const isWeaker = a.classification.includes("WEAKER");
+          return (
+            <section key={a.id} className="contact-card">
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "0.5rem" }}>
+                <div className="mono" style={{ fontSize: "14px", fontWeight: 600 }}>
+                  {a.testName}
+                </div>
+                <span
+                  className={isWeaker ? "status-icon-ASSERTION_FAILURE" : "status-icon-TARGET_API_UNAVAILABLE"}
+                  style={{ fontSize: "13px", fontWeight: 600 }}
+                  title={a.classification}
+                >
+                  {humanizeEnum(a.classification)}
+                </span>
               </div>
-              <span className="meta-text mono">{a.classification}</span>
-            </div>
-            <div className="meta-text" style={{ margin: "0.2rem 0 0.75rem" }}>
-              {a.revisionRange} · domain: {a.domain}
-            </div>
-            <div className="diff-pair">
-              <pre>- {a.before}</pre>
-              <pre>+ {a.after}</pre>
-            </div>
-            <p style={{ fontSize: "14px", color: "var(--text-secondary)", margin: 0 }}>
-              {a.rationale}
-            </p>
-          </section>
-        ))}
+              <div className="meta-text" style={{ margin: "0.25rem 0 0.85rem" }}>
+                {a.revisionRange} · domain: {a.domain}
+              </div>
+              <div className="diff-pair">
+                <div className="diff-box">
+                  <div className="diff-box-head">{beforeRev || "Before"} (removed)</div>
+                  <pre><span className="diff-line-del">- {a.before}</span></pre>
+                </div>
+                <div className="diff-box">
+                  <div className="diff-box-head">{afterRev || "After"} (added)</div>
+                  <pre><span className="diff-line-add">+ {a.after}</span></pre>
+                </div>
+              </div>
+              <p style={{ fontSize: "14px", color: "var(--text-secondary)", margin: "0.75rem 0 0" }}>
+                {a.rationale}
+              </p>
+            </section>
+          );
+        })}
       </div>
     </div>
   );
@@ -1663,6 +1862,7 @@ export function App() {
 
   return (
     <HashRouter>
+      <ScrollToTop />
       <PublicHeader theme={theme} toggleTheme={toggleTheme} />
       <Routes>
         <Route path="/" element={<LandingPage demo={demo} />} />
