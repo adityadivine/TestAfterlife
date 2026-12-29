@@ -1,15 +1,15 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M23 — Research benchmarks and evaluation (complete, opening PR)
-- **Current Branch:** `test/m23-research-evaluation`
+- **Current Milestone:** M24 — Production hardening & docs (complete, opening PR)
+- **Current Branch:** `chore/m24-production-hardening`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `c7473fb` (`origin/main`, M22 squash merge #24)
+- **Latest Known Remote Commit:** `2e2af95` (`origin/main`, M23 squash merge #25)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M22
+- **CI Status:** Green on M23
 
 ## Completed Work
-- M00 (`#1`) through M22 (`#24`) squash merged to `main`.
-- M23: Added reproducible benchmark runner (`benchmarks/run_benchmarks.py`) and real measured synthetic output (`benchmarks/results-synthetic.json`, 69.86ms).
+- M00 (`#1`) through M23 (`#25`) squash merged to `main`.
+- M24: Updated `README.md` with live GitHub Pages URL, verified commands, security model, and limitations; updated `CHANGELOG.md`.
 
 ## Remaining Work
 - M18–M22: Optional local AI (Ollama provider, hybrid RAG with FAISS + FTS5 + historical cutoffs, LangChain grounded QA chains, LangGraph bounded workflows, AI frontend workspace).

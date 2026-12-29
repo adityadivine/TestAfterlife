@@ -4,139 +4,82 @@
 
 An open-source software archaeology and historical test resurrection laboratory that investigates the behavioural expectations software has lost, preserved, or transformed throughout its lifetime.
 
-## The Problem
+**Live Static Workbench (GitHub Pages):** https://adityadivine.github.io/TestAfterlife/  
+*(Runs in clearly labeled Static Mode with Synthetic Demo Data — zero untrusted code is executed in the browser.)*
 
-Software evolves. Tests disappear.
+## Architecture
 
-Some tests are deleted because they become obsolete. Others are replaced, disabled, weakened, or simply forgotten during refactoring.
+```mermaid
+flowchart LR
+    Repo["Git Repository"] --> History["Hardened Git & History (M02)"]
+    History --> Discovery["Python/JS Test Discovery (M03)"]
+    Discovery --> Genealogy["Test Genealogy (M04)"]
+    Discovery --> Assertions["Assertion Archaeology (M05)"]
+    Genealogy --> Graveyard["Graveyard & Context (M06)"]
+    Genealogy --> Replacements["Replacement Detection (M07)"]
+    Graveyard --> Reconstruct["Reconstruction & Compat (M08)"]
+    Reconstruct --> Isolation["Approval-Gated Containers (M09–M10)"]
+    Isolation --> Survival["Survival Matrix (M11)"]
+    Isolation --> Protection["Coverage & Mutation Delta (M12)"]
+    Graveyard --> Recs["Recommendations & Safe Reports (M13)"]
+    Recs --> Storage["SQLite + CAS (M14)"]
+    Storage --> API["Loopback FastAPI + SSE (M15)"]
+    API --> Web["React + Vite Workbench (M16–M17, M22)"]
+    Storage -. Optional .-> AI["Ollama + FTS5/Vector RAG + Workflows (M18–M21)"]
+```
 
-But what happens to the behavioural expectations those tests once protected?
+## Quick Start
 
-Traditional testing tools focus on the tests that exist today. TestAfterlife explores the tests that no longer exist.
+### Python Engine & CLI
+```bash
+cd engine
+uv sync --extra dev
+uv run testafterlife version
+uv run testafterlife doctor
+uv run testafterlife doctor --json
+```
 
-## What is TestAfterlife?
+### Run Verification Suites
+```bash
+# Python engine (lint, typecheck, unit/integration/security tests)
+cd engine
+uv run ruff check src tests
+uv run mypy src
+uv run pytest
 
-TestAfterlife investigates Git history to reconstruct historical test suites, recover deleted assertions, trace test evolution, and execute historical tests against newer software revisions.
+# Shared contracts & React workbench
+npm ci
+npm run typecheck
+npm run build
+npm run test
 
-Its objective is to uncover potentially valuable regression protection that may have disappeared over time.
+# Reproducible synthetic benchmarks
+cd engine
+uv run python ../benchmarks/run_benchmarks.py
+```
 
-## Planned Features
+## Key Capabilities Implemented
+- **Hardened Git & bounded history traversal** (`engine/src/testafterlife/git/`, `history/`): disabled hooks/filters/external diffs/credentials, option/traversal rejection, rename detection, shallow-clone flags, exact object retrieval (`git show`).
+- **Syntax-aware test discovery** (`discovery/`): Python `ast` (`pytest`, `unittest`, `parametrize`, `skip`/`xfail`, dynamic flags) and JS/TS structured discovery (`jest`, `vitest`, `node:test`, snapshots) with content-digest caching.
+- **Historical test genealogy** (`genealogy/`): multi-signal lineage graphs, rename/move deduplication, splits, disable/reenable, deletions, reintroductions, and preserved ambiguity.
+- **Assertion archaeology** (`assertions/`): conservative predicate strength comparisons (numeric intervals, collection length, string containment, Python exception hierarchy, JS loose vs strict equality incomparability).
+- **Test graveyard, replacements & reconstruction** (`deletion/`, `replacements/`, `transplantation/`, `compatibility/`).
+- **Fail-closed isolated execution & resurrection** (`isolation/`, `resurrection/`): Docker/Podman preflight, `--network=none`, `--cap-drop=ALL`, `no-new-privileges`, non-root, read-only rootfs, SHA-256 `plan_digest` approval enforcement rejecting AI approvals.
+- **Behavioural survival matrix & lost protection** (`survival/`, `coverage/`, `mutation/`): untested cells never interpolated, non-monotonic transition localization, revision-checked coverage delta, budgeted mutation delta.
+- **Recommendations & safe exports** (`recommendations/`, `reports/`): transparent positive/negative signals, `DO NOT AUTO-APPLY` unified diff patches, formula-injection-safe CSV, XSS-safe strict-CSP HTML.
+- **Storage & loopback API** (`storage/`, `api/`): SQLite migrations + WAL + foreign keys, SHA-256 CAS with byte quotas, authenticated loopback FastAPI with `Host` guard and SSE streaming.
+- **Frontend workbench** (`apps/web/`): HashRouter React/Vite app deployed on GitHub Pages (Overview, Observatory, Test Graveyard, Genealogy, Assertions, Survival Matrix, Resurrection Lab, Recommendations, Library, optional AI Assistant, Settings).
+- **Optional local AI layer** (`ai/`): loopback-only Ollama HTTP client, non-semantic hash embedder fallback, SQLite FTS5 + vector RRF hybrid RAG with secret redaction and strict historical cutoffs, deterministic citation validator, and bounded checkpointed workflows pausing for human approval.
 
-| Feature | Description |
-|---|---|
-| Test Graveyard | Discover deleted, abandoned, and disabled historical tests. |
-| Test Genealogy | Reconstruct test lineages across renames, relocations, splits, and consolidations. |
-| Assertion Archaeology | Investigate how behavioural expectations evolved over time. |
-| Assertion Strength Analysis | Identify potentially weakened or strengthened assertions. |
-| Test Resurrection | Recover and execute historical tests against selected software revisions. |
-| Behavioural Survival Matrix | Visualize which historical expectations survive across releases. |
-| Replacement Detection | Investigate whether deleted tests were replaced by existing tests. |
-| Lost Regression Protection | Identify potentially valuable behavioural expectations missing from current test suites. |
-| Snapshot Archaeology | Explore historical snapshot expectations and their evolution. |
-| Mutation Analysis | Investigate whether resurrected tests detect mutations missed by current tests. |
-| Restoration Recommendations | Generate evidence-backed recommendations for recovering historical tests. |
-| Isolated Execution | Execute historical tests within controlled container environments. |
-| Local AI Assistant | Investigate historical tests using evidence-grounded AI. |
-| Agentic Investigations | Conduct bounded research workflows using LangGraph. |
-| Reproducible Reports | Export findings with historical provenance and experimental evidence. |
-
-## Behavioural Survival Matrix
-
-The following illustrative example demonstrates how historical tests could behave across different software releases.
-
-| Historical Test | v1.0 | v2.0 | v3.0 | v4.0 |
-|---|---|---|---|---|
-| Session expiration | Pass | Pass | Fail | Fail |
-| Invalid token rejection | Pass | Pass | Pass | Pass |
-| Legacy export format | Pass | Pass | Incompatible | Incompatible |
-| Payment rounding | Pass | Fail | Pass | Pass |
-| Cache invalidation | Pass | Pass | Untested | Untested |
-
-An assertion failure is an observation requiring investigation, not automatic proof of a regression.
-
-## Research Questions
-
-- What behavioural expectations have disappeared from a repository?
-- Can deleted tests still execute against modern versions?
-- Which historical assertions have become weaker?
-- Were deleted tests replaced by equivalent protection?
-- Can resurrected tests expose blind spots in current test suites?
-- When did a historical behavioural expectation stop holding?
-- Which historical tests are worth restoring?
-
-## Planned Technology Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Core Engine | Python, Git, Tree-sitter, Pydantic |
-| Local API | FastAPI, Server-Sent Events |
-| Storage | SQLite, IndexedDB |
-| Execution | Docker, Podman |
-| AI Orchestration | LangChain, LangGraph |
-| Local Inference | Ollama |
-| Semantic Retrieval | Sentence Transformers, FAISS |
-| Keyword Retrieval | SQLite FTS5 |
-| Testing | pytest, Vitest, Playwright |
-| CI/CD | GitHub Actions |
-| Deployment | GitHub Pages |
-
-## Engineering Principles
-
-- Evidence before conclusions.
-- Reproducibility before speculation.
-- Deterministic analysis before AI interpretation.
-- Historical source preservation.
-- Explicit uncertainty classification.
-- Isolated execution of untrusted code.
-- No fabricated findings or experimental results.
-- Local-first architecture.
-- No mandatory paid APIs or recurring infrastructure costs.
-
-## Development Roadmap
-
-- [ ] Prior-art research and architecture
-- [ ] Repository history and test discovery
-- [ ] Historical test genealogy
-- [ ] Assertion archaeology
-- [ ] Test graveyard and replacement detection
-- [ ] Historical test reconstruction
-- [ ] Isolated execution and resurrection
-- [ ] Behavioural survival analysis
-- [ ] Lost regression protection analysis
-- [ ] Restoration recommendations
-- [ ] Storage and reproducibility
-- [ ] Local API and frontend workbench
-- [ ] Local AI and hybrid RAG
-- [ ] LangChain and LangGraph integration
-- [ ] Research benchmarks and evaluation
-- [ ] Production hardening
-- [ ] Comprehensive audit and release
-
-## Project Status
-
-Currently in the initial research and development phase.
-
-Features, architecture, and research methodology will evolve throughout implementation. The capabilities described above represent the intended product scope, not completed functionality.
-
-Detailed planning, architectural decisions, and implementation progress will be maintained in `PLAN.md`, `RESEARCH.md`, and `PROGRESS.md`.
-
-## Security
-
-Historical repository code and deleted tests are treated as untrusted inputs.
-
-TestAfterlife is designed to use explicitly approved, resource-constrained execution environments rather than executing external repository code directly on the host.
+## Security Model & Limitations
+- External repositories and historical tests are treated as untrusted inputs.
+- No mandatory recurring paid infrastructure (zero paid LLM/embedding APIs, hosted vector DBs, or paid cloud runners).
+- Live Ollama inference, `SentenceTransformers`/`FAISS`, `langchain-core`, and `langgraph` remain optional `[ai]` features and are **not** exercised in required CI.
+- Live pinned container image pulls and end-to-end execution of external repositories are never performed automatically without explicit user approval.
+- See [docs/security/THREAT_MODEL.md](docs/security/THREAT_MODEL.md), [docs/security/EXECUTION_ISOLATION.md](docs/security/EXECUTION_ISOLATION.md), and `docs/audit/` (M25) for full details.
 
 ## License
-
-Planned release under the MIT License.
+Original TestAfterlife code is released under the [MIT License](LICENSE). Recovered external historical tests retain their respective original licenses and are never automatically relicensed under MIT.
 
 ## Author
-
-Aditya Raj
-
-[GitHub](https://github.com/adityadivine) · [Email](mailto:aditya.swe.work@gmail.com)
-
----
-
-Software remembers more than its current source code reveals.
+Aditya Raj — [GitHub](https://github.com/adityadivine) · [aditya.swe.work@gmail.com](mailto:aditya.swe.work@gmail.com)
