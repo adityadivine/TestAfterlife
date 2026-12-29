@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../app/App";
 
 describe("TestAfterlife Product Experience", () => {
@@ -46,5 +46,17 @@ describe("TestAfterlife Product Experience", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     fireEvent.keyDown(window, { key: "B", ctrlKey: true });
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
+
+  it("scrolls to landing sections without navigating away under HashRouter", () => {
+    const scrollSpy = vi.fn();
+    Element.prototype.scrollIntoView = scrollSpy;
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Product" }));
+    fireEvent.click(screen.getByRole("button", { name: "How it works" }));
+    expect(scrollSpy).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole("heading", { name: "What did your test suite stop protecting?" }),
+    ).toBeInTheDocument();
   });
 });

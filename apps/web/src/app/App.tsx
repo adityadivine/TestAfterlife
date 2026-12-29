@@ -77,6 +77,9 @@ function LandingPage({
   const sampleTest = demo.graveyard[0];
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
@@ -87,8 +90,12 @@ function LandingPage({
             <span>TestAfterlife</span>
           </NavLink>
           <nav className="site-nav" aria-label="Product navigation">
-            <a href="#product">Product</a>
-            <a href="#how-it-works">How it works</a>
+            <button type="button" className="nav-link-btn" onClick={() => scrollToSection("product")}>
+              Product
+            </button>
+            <button type="button" className="nav-link-btn" onClick={() => scrollToSection("how-it-works")}>
+              How it works
+            </button>
             <NavLink to="/docs">Documentation</NavLink>
             <a
               href="https://github.com/adityadivine/TestAfterlife"
@@ -1396,6 +1403,7 @@ export function App() {
           <Route path="/docs" element={<DocsPage />} />
           <Route path="/settings" element={<SettingsPage theme={theme} toggleTheme={toggleTheme} />} />
         </Route>
+        <Route path="*" element={<LandingPage demo={demo} theme={theme} toggleTheme={toggleTheme} />} />
       </Routes>
     </HashRouter>
   );
