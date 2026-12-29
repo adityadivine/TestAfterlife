@@ -54,3 +54,29 @@ def test_workflow_pauses_for_human_approval_before_execution(tmp_path: Path) -> 
     assert "AI cannot self-approve" in paused.proposed_experiment_note
     cp.close()
     index.close()
+
+
+def test_historical_knowledge_reconstruction_excludes_modern_experiments(tmp_path: Path) -> None:
+    index = HybridEvidenceIndex(tmp_path / "idx3.sqlite")
+    index.index_document(
+        evidence_id="ev-modern",
+        repository_id="r1",
+        evidence_type="experiment_result",
+        source_path="exp/modern.json",
+        text="deleted test failed in 2026 container run",
+        source_timestamp="2026-01-01T00:00:00Z",
+    )
+    cp = WorkflowCheckpointStore(tmp_path / "cp3.sqlite")
+    state = InvestigationState(
+        investigation_id="wf-hist",
+        repository_id="r1",
+        question="What was knowable about the deleted test?",
+        query_mode="HISTORICAL_KNOWLEDGE_RECONSTRUCTION",
+    )
+    done = run_investigation_workflow(state, index, cp)
+    assert done.status == "COMPLETED"
+    assert done.retrieved_hits == []
+    assert done.final_response is not None
+    assert done.final_response.insufficient_evidence is True
+    cp.close()
+    index.close()

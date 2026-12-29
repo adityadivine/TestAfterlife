@@ -16,12 +16,14 @@ from testafterlife.ai.chains.grounded_qa import (
 from testafterlife.ai.retrieval.hybrid_index import HybridEvidenceIndex, RetrievalHit
 
 WorkflowStatus = Literal["RUNNING", "PAUSED_FOR_APPROVAL", "COMPLETED", "BUDGET_EXHAUSTED"]
+QueryMode = Literal["RETROSPECTIVE_INVESTIGATION", "HISTORICAL_KNOWLEDGE_RECONSTRUCTION"]
 
 
 class InvestigationState(BaseModel):
     investigation_id: str
     repository_id: str
     question: str
+    query_mode: QueryMode = "RETROSPECTIVE_INVESTIGATION"
     historical_cutoff: str | None = None
     step_count: int = 0
     max_steps: int = 6
@@ -98,11 +100,15 @@ def run_investigation_workflow(
             state.current_node = "retrieve"
 
         elif node == "retrieve":
+            exclude_modern = (
+                state.query_mode == "HISTORICAL_KNOWLEDGE_RECONSTRUCTION"
+                or bool(state.historical_cutoff)
+            )
             hits = index.search(
                 state.question,
                 repository_id=state.repository_id,
                 historical_cutoff=state.historical_cutoff,
-                exclude_present_day_experiments=bool(state.historical_cutoff),
+                exclude_present_day_experiments=exclude_modern,
                 top_k=5,
             )
             state.retrieved_hits = hits
