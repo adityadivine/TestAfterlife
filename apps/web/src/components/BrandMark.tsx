@@ -1,44 +1,28 @@
-export function BrandMark({ size = 24 }: { size?: number }) {
+export function BrandMark({ size = 20 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 28 28"
+      viewBox="0 0 24 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect
-        x="1"
-        y="1"
-        width="26"
-        height="26"
-        rx="6"
-        fill="var(--accent-soft)"
-        stroke="var(--accent)"
-        strokeWidth="1.5"
-      />
       <path
-        d="M7 18.5H13.5C15.433 18.5 17 16.933 17 15V9.5"
-        stroke="var(--accent)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M17 14L21 10"
-        stroke="var(--text)"
+        d="M5 17H11C12.657 17 14 15.657 14 14V7"
+        stroke="currentColor"
         strokeWidth="1.75"
         strokeLinecap="round"
-        strokeDasharray="2 2.5"
       />
-      <circle cx="7" cy="18.5" r="2.25" fill="var(--accent)" />
-      <circle cx="17" cy="9.5" r="2.25" fill="var(--accent)" />
-      <circle cx="21" cy="18.5" r="2" fill="var(--fail-fg)" />
+      <circle cx="5" cy="17" r="2" fill="currentColor" />
+      <circle cx="14" cy="7" r="2" fill="currentColor" />
+      <circle cx="19" cy="17" r="1.75" fill="var(--link)" />
       <path
-        d="M13.5 18.5H18.5"
+        d="M11 17H17"
         stroke="var(--muted)"
         strokeWidth="1.5"
         strokeLinecap="round"
+        strokeDasharray="2 2"
       />
     </svg>
   );

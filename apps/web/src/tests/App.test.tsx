@@ -1,48 +1,41 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { App } from "../app/App";
 
-describe("TestAfterlife Workbench", () => {
-  it("renders editorial landing page with historical trace preview", () => {
-    render(<App />);
-    expect(
-      screen.getByRole("heading", { name: "Deleted tests still have something to say." }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Open Workspace" })).toBeInTheDocument();
+describe("TestAfterlife Product Experience", () => {
+  beforeEach(() => {
+    window.location.hash = "#/";
+    document.documentElement.setAttribute("data-theme", "light");
   });
 
-  it("navigates to Survival Matrix and inspects cell evidence without raw abbreviations", () => {
+  it("renders full editorial landing page with interactive revision tabs", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("link", { name: "Open Survival Matrix" }));
-    expect(screen.getByRole("heading", { name: "Behavioural Survival Matrix" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "What did your test suite stop protecting?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "How it works" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Evidence and security boundaries" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "v1.0" }));
+    expect(screen.getByText(/Revision v1.0/i)).toBeInTheDocument();
+  });
+
+  it("renders clean neutral Survival Matrix with Evidence Inspector", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "Launch workspace" }));
+    expect(screen.getByRole("heading", { name: "Survival Matrix" })).toBeInTheDocument();
     expect(screen.getByLabelText("Cell Evidence Inspector")).toBeInTheDocument();
-    expect(screen.queryByText("API-")).not.toBeInTheDocument();
-    expect(screen.queryByText("FIX-")).not.toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: /Untested/i })[0]);
     expect(screen.getByText(/Never interpolated/i)).toBeInTheDocument();
   });
 
-  it("filters Test Graveyard and inspects deleted test assertions", () => {
+  it("opens Documentation and toggles Light/Dark theme", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("link", { name: "Test Graveyard" }));
-    const input = screen.getByLabelText("Filter graveyard");
-    fireEvent.change(input, { target: { value: "legacy_csv" } });
-    expect(screen.getAllByText(/test_legacy_csv_format/i).length).toBeGreaterThan(0);
-  });
-
-  it("toggles dark and light theme inside workspace", () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole("link", { name: "Settings" }));
-    const btn = screen.getByRole("button", { name: /Theme:/i });
-    fireEvent.click(btn);
-    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
-  });
-
-  it("opens Documentation page from navbar and explains features", () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole("link", { name: "Documentation" }));
+    fireEvent.click(screen.getAllByRole("link", { name: "Documentation" })[0]);
     expect(screen.getByRole("heading", { name: "Documentation" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Behavioural Survival Matrix" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Assertion Archaeology" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("button", { name: /Theme: Light/i }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 });
