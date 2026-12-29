@@ -97,7 +97,7 @@ function PublicHeader({
             <NavLink to="/">Home</NavLink>
           )}
           <NavLink to="/about">About</NavLink>
-          <NavLink to="/contact">Contact</NavLink>
+          <NavLink to="/contact">Contact us</NavLink>
           <NavLink to="/docs">Documentation</NavLink>
           <button
             type="button"
@@ -139,7 +139,7 @@ function PublicFooter() {
         <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
           <NavLink to="/survival">Workspace</NavLink>
           <NavLink to="/about">About</NavLink>
-          <NavLink to="/contact">Contact</NavLink>
+          <NavLink to="/contact">Contact us</NavLink>
           <NavLink to="/docs">Documentation</NavLink>
           <a href="https://github.com/adityadivine" target="_blank" rel="noreferrer">
             GitHub
