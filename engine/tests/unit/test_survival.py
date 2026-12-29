@@ -43,3 +43,17 @@ def test_non_monotonic_transitions_and_intervals() -> None:
     assert transitions[0].classification == "EXACT_ADJACENT_TRANSITION"
     assert transitions[1].classification == "CANDIDATE_INTERVAL"
     assert all(t.is_non_monotonic for t in transitions)
+
+
+def test_conflicting_observations_become_flaky() -> None:
+    obs = [
+        SurvivalObservation(
+            id="o1", lineage_id="lin-1", revision="v1", status=ExecutionStatus.PASS
+        ),
+        SurvivalObservation(
+            id="o2", lineage_id="lin-1", revision="v1", status=ExecutionStatus.ASSERTION_FAILURE
+        ),
+    ]
+    matrix = build_survival_matrix(["lin-1"], ["v1"], obs)
+    assert matrix.rows[0].cells["v1"].status == ExecutionStatus.FLAKY
+    assert matrix.rows[0].cells["v1"].is_interpolated is False

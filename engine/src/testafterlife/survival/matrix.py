@@ -33,10 +33,27 @@ def build_survival_matrix(
     revisions: list[str],
     observations: list[SurvivalObservation],
 ) -> SurvivalMatrix:
-    """Build a survival matrix without interpolating untested revisions."""
-    obs_map: dict[tuple[str, str], SurvivalObservation] = {
-        (o.lineage_id, o.revision): o for o in observations
-    }
+    """Build a survival matrix without interpolating untested revisions.
+
+    When conflicting observations exist for the same (lineage_id, revision), the cell
+    is surfaced as FLAKY rather than silently overwriting one observation with another.
+    """
+    obs_map: dict[tuple[str, str], SurvivalObservation] = {}
+    for obs in observations:
+        key = (obs.lineage_id, obs.revision)
+        existing = obs_map.get(key)
+        if existing is None:
+            obs_map[key] = obs
+        elif existing.status != obs.status:
+            obs_map[key] = SurvivalObservation(
+                id=sha256_digest(f"conflict:{obs.lineage_id}:{obs.revision}")[:23],
+                lineage_id=obs.lineage_id,
+                revision=obs.revision,
+                status=ExecutionStatus.FLAKY,
+                experiment_id=obs.experiment_id or existing.experiment_id,
+                observed_at=obs.observed_at or existing.observed_at,
+                is_interpolated=False,
+            )
     rows: list[SurvivalRow] = []
     for lin_id in lineage_ids:
         cells: dict[str, SurvivalObservation] = {}
