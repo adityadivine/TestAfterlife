@@ -1,0 +1,26 @@
+﻿{
+  "dataset": "synthetic_labeled_v1",
+  "disclaimer": "Synthetic benchmark results only; do not generalize to real-world open-source repositories.",
+  "duration_ms": 69.86,
+  "discovery": {
+    "expected": 3,
+    "discovered": 3,
+    "exact_match": true
+  },
+  "genealogy": {
+    "rename_detected": true,
+    "false_deletion": false
+  },
+  "assertions": {
+    "cases": 5,
+    "correct": 5
+  },
+  "replacements": {
+    "top_is_exact_structural": true,
+    "false_positive_unrelated": false
+  },
+  "rag": {
+    "temporal_leakage_detected": false,
+    "fabricated_citation_rejected": true
+  }
+}
