@@ -395,27 +395,34 @@ pre {
   padding: 1.25rem 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .ws-nav-section {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
+}
+
+.ws-nav-section + .ws-nav-section {
+  border-top: 1px solid var(--border);
+  padding-top: 0.9rem;
 }
 
 .ws-nav-heading {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  padding: 0 0.65rem 0.25rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0 0.65rem 0.3rem;
+  letter-spacing: -0.01em;
 }
 
 .ws-nav-link {
   display: block;
-  padding: 0.42rem 0.65rem;
+  padding: 0.4rem 0.65rem 0.4rem 1.05rem;
   border-radius: 4px;
   font-size: 14px;
+  font-weight: 400;
   color: var(--text-secondary);
   text-decoration: none;
 }
@@ -656,6 +663,12 @@ pre {
     align-items: center;
     gap: 0.25rem;
     flex-shrink: 0;
+  }
+  .ws-nav-section + .ws-nav-section {
+    border-top: none;
+    padding-top: 0;
+    border-left: 1px solid var(--border);
+    padding-left: 0.75rem;
   }
   .ws-nav-heading {
     display: none;
