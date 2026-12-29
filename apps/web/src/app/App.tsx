@@ -417,6 +417,179 @@ function LibraryPage({
   );
 }
 
+function ResurrectionLabPage({ demo }: { demo: DemoInvestigation }) {
+  const [selectedId, setSelectedId] = useState(demo.graveyard[0]?.id ?? "");
+  const [targetRev, setTargetRev] = useState(demo.revisions[demo.revisions.length - 1] ?? "v4.0");
+  const [mode, setMode] = useState<"exact" | "mechanical" | "assisted">("exact");
+
+  const test = demo.graveyard.find((g) => g.id === selectedId) ?? demo.graveyard[0];
+
+  return (
+    <div>
+      <h1>Resurrection Laboratory</h1>
+      <p className="muted">
+        Plan controlled historical test transplantation. Execution requires the local engine and
+        explicit human approval of an immutable SHA-256 plan digest.
+      </p>
+      <div className="card">
+        <div className="toolbar">
+          <select
+            aria-label="Select historical test"
+            className="select"
+            value={selectedId}
+            onChange={(e) => setSelectedId(e.target.value)}
+          >
+            {demo.graveyard.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Select target revision"
+            className="select"
+            value={targetRev}
+            onChange={(e) => setTargetRev(e.target.value)}
+          >
+            {demo.revisions.map((r) => (
+              <option key={r} value={r}>
+                Target: {r}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Transplantation mode"
+            className="select"
+            value={mode}
+            onChange={(e) => setMode(e.target.value as "exact" | "mechanical" | "assisted")}
+          >
+            <option value="exact">Exact (unmodified assertions)</option>
+            <option value="mechanical">Mechanical (import path map)</option>
+            <option value="assisted">Assisted (requires diff approval)</option>
+          </select>
+        </div>
+        {test && (
+          <div>
+            <p>
+              <strong>Selected:</strong> <code>{test.name}</code> ({test.framework})
+            </p>
+            <p className="muted">
+              Source commit: <code>{test.introducedCommit}</code> → Target:{" "}
+              <code>{targetRev}</code> · Mode: <span className="badge">{mode}</span>
+            </p>
+            <pre>{`# Static Mode Preview — no container executed in browser
+# Network policy: none | User: 65534:65534 | Cap drop: ALL | Read-only rootfs
+${test.assertions.join("\n")}`}</pre>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RecommendationsPage({ demo }: { demo: DemoInvestigation }) {
+  const recs = [
+    {
+      name: demo.graveyard[0].name,
+      cls: "INVESTIGATE_BEHAVIOURAL_CHANGE",
+      pos: ["historical_baseline_verified", "no_replacement_candidate_found", "observed_behavioural_mismatch"],
+      neg: [],
+    },
+    {
+      name: demo.graveyard[1].name,
+      cls: "LIKELY_OBSOLETE_WITH_EVIDENCE",
+      pos: [],
+      neg: ["documented_feature_removed"],
+    },
+    {
+      name: demo.graveyard[2].name,
+      cls: "RESTORATION_CANDIDATE",
+      pos: ["historical_baseline_verified", "adds_measured_coverage"],
+      neg: ["historically_flaky"],
+    },
+  ];
+  const downloadPatch = (name: string) => {
+    const content = `# TestAfterlife Proposed Restoration Patch (DO NOT AUTO-APPLY)\n# Test: ${name}\n`;
+    const blob = new Blob([content], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "restoration-proposal.patch";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <div>
+      <h1>Restoration Recommendations</h1>
+      <p className="muted">
+        Transparent rule-based signals. Proposed patches never auto-modify external repositories.
+      </p>
+      <div className="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Test</th>
+              <th>Classification</th>
+              <th>Positive Signals</th>
+              <th>Negative Signals</th>
+              <th>Export</th>
+            </tr>
+          </thead>
+          <tbody>
+            {recs.map((r) => (
+              <tr key={r.name}>
+                <td>
+                  <code>{r.name}</code>
+                </td>
+                <td>
+                  <span className="badge">{r.cls}</span>
+                </td>
+                <td>{r.pos.join(", ") || "—"}</td>
+                <td>{r.neg.join(", ") || "—"}</td>
+                <td>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => downloadPatch(r.name)}
+                  >
+                    Export Patch
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function SettingsPage() {
+  return (
+    <div>
+      <h1>Settings &amp; Capabilities</h1>
+      <p className="muted">
+        TestAfterlife operates local-first with zero mandatory recurring paid infrastructure.
+      </p>
+      <div className="card">
+        <h2>Connected Engine (Optional)</h2>
+        <p className="muted">
+          Loopback-only FastAPI server binding to <code>127.0.0.1</code> with ephemeral Bearer
+          token auth. Session tokens are never stored in browser storage.
+        </p>
+        <pre>{`cd engine\nuv run testafterlife doctor`}</pre>
+      </div>
+      <div className="card">
+        <h2>Optional Local AI</h2>
+        <p className="muted">
+          Deterministic analysis requires no AI. Optional Ollama / hybrid RAG / LangChain /
+          LangGraph modules are planned for milestones M18–M22.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function App() {
   const [importMessage, setImportMessage] = useState("");
   const demo = SYNTHETIC_DEMO;
@@ -462,8 +635,23 @@ export function App() {
                 </NavLink>
               </li>
               <li>
+                <NavLink to="/resurrection" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+                  Resurrection Lab
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/recommendations" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+                  Recommendations
+                </NavLink>
+              </li>
+              <li>
                 <NavLink to="/library" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
                   Library
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/settings" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+                  Settings
                 </NavLink>
               </li>
             </ul>
@@ -497,6 +685,9 @@ export function App() {
             <Route path="/genealogy" element={<GenealogyPage demo={demo} />} />
             <Route path="/assertions" element={<AssertionsPage demo={demo} />} />
             <Route path="/survival" element={<SurvivalMatrixPage demo={demo} />} />
+            <Route path="/resurrection" element={<ResurrectionLabPage demo={demo} />} />
+            <Route path="/recommendations" element={<RecommendationsPage demo={demo} />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route
               path="/library"
               element={
