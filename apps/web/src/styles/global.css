@@ -8,7 +8,7 @@
   --text-secondary: #595959;
   --muted: #666666;
   --border: #E4E4E4;
-  --action: #303030;
+  --action: #365C82;
   --action-text: #FFFFFF;
   --link: #365C82;
   --status-pass: #2F6648;
@@ -29,7 +29,7 @@
   --text-secondary: #B5B5B5;
   --muted: #A0A0A0;
   --border: #363636;
-  --action: #E4E4E4;
+  --action: #92AFCB;
   --action-text: #181818;
   --link: #92AFCB;
   --status-pass: #78B292;
@@ -149,6 +149,7 @@ pre {
 
 .btn-secondary:hover {
   background: var(--surface-secondary);
+  border-color: var(--link);
   text-decoration: none;
 }
 
@@ -306,11 +307,12 @@ pre {
 }
 
 .site-nav a:not(.btn-primary):not(.btn-secondary).active {
-  color: var(--text);
+  color: var(--link);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 6px;
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--link);
 }
 
 .site-nav a.btn-primary {
@@ -448,7 +450,7 @@ pre {
 }
 
 .steps-list li {
-  border-top: 2px solid var(--border);
+  border-top: 2px solid var(--link);
   padding-top: 1.15rem;
 }
 
@@ -456,7 +458,7 @@ pre {
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--link);
   margin-bottom: 0.55rem;
   letter-spacing: 0.04em;
 }
@@ -572,7 +574,7 @@ pre {
 
 .ws-nav-link.active {
   background: var(--surface-secondary);
-  color: var(--text);
+  color: var(--link);
   font-weight: 600;
 }
 
@@ -737,7 +739,7 @@ pre {
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.15;
-  color: var(--text);
+  color: var(--link);
   margin-bottom: 0.25rem;
 }
 
@@ -842,9 +844,9 @@ pre {
 }
 
 .rev-tab.active {
-  color: var(--text);
+  color: var(--link);
   font-weight: 600;
-  border-bottom-color: var(--text);
+  border-bottom-color: var(--link);
 }
 
 @media (max-width: 1024px) {
