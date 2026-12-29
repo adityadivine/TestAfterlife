@@ -305,6 +305,14 @@ pre {
   text-decoration: none;
 }
 
+.site-nav a:not(.btn-primary):not(.btn-secondary).active {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1.5px;
+}
+
 .site-nav a.btn-primary {
   background: var(--action);
   color: var(--action-text);
@@ -597,8 +605,8 @@ pre {
 
 .ws-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 1.75rem;
   align-items: start;
 }
 
@@ -748,6 +756,66 @@ pre {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin: 0.75rem 0;
+}
+
+.diff-box {
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.diff-box-head {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.4rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.diff-box pre {
+  border: none;
+  border-radius: 0;
+  padding: 0.8rem 0.9rem;
+  background: transparent;
+}
+
+.diff-line-del {
+  color: var(--status-fail);
+}
+
+.diff-line-add {
+  color: var(--status-pass);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.spec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.spec-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+}
+
+.spec-list li:last-child {
+  border-bottom: none;
 }
 
 .row-click {
