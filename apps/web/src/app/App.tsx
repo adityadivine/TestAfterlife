@@ -62,7 +62,15 @@ function StatusLabel({ status }: { status: SurvivalCellStatus }) {
 /* PUBLIC PRODUCT WEBSITE (/)                                                 */
 /* -------------------------------------------------------------------------- */
 
-function LandingPage({ demo }: { demo: DemoInvestigation }) {
+function LandingPage({
+  demo,
+  theme,
+  toggleTheme,
+}: {
+  demo: DemoInvestigation;
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+}) {
   const [selectedRev, setSelectedRev] = useState("v3.0");
   const sampleRow = demo.survivalRows[0];
   const sampleStatus = sampleRow.cells[selectedRev] ?? "NOT_EXECUTED";
@@ -89,6 +97,16 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
             >
               GitHub
             </a>
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ padding: "0.35rem 0.7rem", fontSize: "13px" }}
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+              title="Toggle theme (Ctrl+B)"
+            >
+              {theme === "light" ? "Dark" : "Light"}
+            </button>
             <NavLink to="/survival" className="btn-primary">
               Launch workspace
             </NavLink>
@@ -452,7 +470,7 @@ uv run testafterlife scan .. --max-commits 25`}</pre>
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div>
-            <strong>TestAfterlife</strong> — Open-source software archaeology laboratory.
+            <strong>TestAfterlife</strong>: Open-source software archaeology laboratory.
             <br />
             <span className="meta-text">
               MIT License · Aditya Raj ·{" "}
@@ -1363,7 +1381,7 @@ export function App() {
   return (
     <HashRouter>
       <Routes>
-        <Route path="/" element={<LandingPage demo={demo} />} />
+        <Route path="/" element={<LandingPage demo={demo} theme={theme} toggleTheme={toggleTheme} />} />
         <Route element={<WorkspaceShell theme={theme} toggleTheme={toggleTheme} demo={demo} />}>
           <Route path="/overview" element={<OverviewPage demo={demo} />} />
           <Route path="/observatory" element={<ObservatoryPage demo={demo} />} />
