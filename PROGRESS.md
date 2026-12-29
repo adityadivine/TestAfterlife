@@ -1,10 +1,22 @@
 # PROGRESS.md — Final Checkpoint (M00–M26 Complete)
 
-- **Current Milestone:** M26 — Audit remediation and release readiness (complete, opening final PR)
-- **Current Branch:** `fix/m26-audit-remediation`
-- **Latest Known Remote Commit:** `326e310` (`origin/main`, M25 squash merge #27)
+- **Current Milestone:** M27 — Comprehensive post-implementation audit (complete, opening PR)
+- **Current Branch:** `audit/m27-comprehensive-implementation-audit`
+- **Latest Known Remote Commit:** `0cb2a34` (`origin/main`, M26 squash merge #28)
 - **Live Static Site:** https://adityadivine.github.io/TestAfterlife/
-- **Open Pull Requests:** Opening final PR #28
+- **Open Pull Requests:** Opening PR #29
+
+## M27–M36 Remediation Roadmap
+- M27: Comprehensive implementation audit (this PR)
+- M28: Genealogy & assertion correctness (`TEST_MERGED`, `NaN` guards)
+- M29: Resurrection & execution security (cross-investigation approval binding)
+- M30: Behavioural survival matrix conflict detection
+- M31: Semantic retrieval index metadata, stale detection, safe deletion
+- M32: AI query modes (`RETROSPECTIVE_INVESTIGATION` vs `HISTORICAL_KNOWLEDGE_RECONSTRUCTION`)
+- M33: Connected-mode loopback API client in React workbench
+- M34: Expanded synthetic benchmark execution
+- M35: CLI `scan` & `serve` subcommands + README sync
+- M36: Final independent release verification (`FINAL_RELEASE_READINESS.md`)
 
 ## All Completed Milestones (Squash-Merged to `main`)
 - M00 (`#1`): Research, architecture, ADRs, threat model, contracts, algorithms, plan
