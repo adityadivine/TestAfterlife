@@ -62,12 +62,14 @@ def run_all_benchmarks() -> dict[str, object]:
         "false_deletion": TestEventType.TEST_DELETED in evt_types,
     }
 
-    # 3. Assertion strength benchmark.
+    # 3. Assertion strength benchmark (including NaN / approx counterexamples).
     assertion_cases = [
         (_a("x == 201"), _a("x < 400"), AssertionStrengthClass.PROVABLY_WEAKER_WITHIN_SUPPORTED_DOMAIN),
         (_a("len(xs) == 3"), _a("len(xs) >= 1"), AssertionStrengthClass.PROVABLY_WEAKER_WITHIN_SUPPORTED_DOMAIN),
         (_a("pytest.raises(KeyError)"), _a("pytest.raises(LookupError)"), AssertionStrengthClass.PROVABLY_WEAKER_WITHIN_SUPPORTED_DOMAIN),
         (_a("a === 1", "javascript"), _a("a == 1", "javascript"), AssertionStrengthClass.INCOMPARABLE),
+        (_a("x == float('nan')"), _a("x < 400"), AssertionStrengthClass.INCOMPARABLE),
+        (_a("x == pytest.approx(1.0)"), _a("x == 1.0"), AssertionStrengthClass.INCOMPARABLE),
         (_a("custom(x)"), _a("other(x)"), AssertionStrengthClass.UNKNOWN),
     ]
     a_correct = sum(1 for b, a, exp in assertion_cases if compare_assertions(b, a).classification == exp)
