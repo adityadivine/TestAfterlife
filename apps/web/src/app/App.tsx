@@ -68,12 +68,14 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
   const sampleStatus = sampleRow.cells[selectedRev] ?? "NOT_EXECUTED";
   const sampleTest = demo.graveyard[0];
 
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
       <header className="site-header">
         <div className="site-header-inner">
-          <NavLink to="/" className="wordmark">
-            <BrandMark size={20} />
+          <NavLink to="/" className="wordmark" onClick={scrollTop}>
+            <BrandMark size={18} />
             <span>TestAfterlife</span>
           </NavLink>
           <nav className="site-nav" aria-label="Product navigation">
@@ -1268,8 +1270,8 @@ function WorkspaceShell({
     <div className="ws-shell">
       <header className="ws-topbar">
         <div className="ws-topbar-left">
-          <NavLink to="/" className="wordmark">
-            <BrandMark size={18} />
+          <NavLink to="/" className="wordmark" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+            <BrandMark size={16} />
             <span>TestAfterlife</span>
           </NavLink>
           <span className="meta-text">/</span>

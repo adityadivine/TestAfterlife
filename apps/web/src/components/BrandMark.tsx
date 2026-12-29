@@ -1,29 +1,15 @@
-export function BrandMark({ size = 20 }: { size?: number }) {
+export function BrandMark({ size = 18 }: { size?: number }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 24 24"
+      viewBox="0 0 20 20"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <path
-        d="M5 17H11C12.657 17 14 15.657 14 14V7"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <circle cx="5" cy="17" r="2" fill="currentColor" />
-      <circle cx="14" cy="7" r="2" fill="currentColor" />
-      <circle cx="19" cy="17" r="1.75" fill="var(--link)" />
-      <path
-        d="M11 17H17"
-        stroke="var(--muted)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeDasharray="2 2"
-      />
+      <path d="M3 4.5H17M10 4.5V16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
+      <path d="M10 10.5H15.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" opacity="0.45" />
     </svg>
   );
 }
