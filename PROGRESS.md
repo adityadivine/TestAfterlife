@@ -1,15 +1,15 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M17 — Advanced frontend workspaces (complete, opening PR)
-- **Current Branch:** `feat/m17-advanced-workspaces`
+- **Current Milestone:** M18 — Local AI foundation (complete, opening PR)
+- **Current Branch:** `feat/m18-local-ai-foundation`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `484aed1` (`origin/main`, M16 squash merge #18)
+- **Latest Known Remote Commit:** `f9adfa1` (`origin/main`, M17 squash merge #19)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M16 (GitHub Pages deploying workbench)
+- **CI Status:** Green on M17
 
 ## Completed Work
-- M00 (`#1`) through M16 (`#18`) squash merged to `main` (including GitHub Pages `#13`).
-- M17: Added Resurrection Laboratory (`/resurrection`), Restoration Recommendations & Patch Export (`/recommendations`), and Settings & Capabilities (`/settings`) workspaces with Vitest coverage.
+- M00 (`#1`) through M17 (`#19`) squash merged to `main` (including GitHub Pages `#13`).
+- M18: Optional local AI foundation (`ai/models/ollama.py` loopback-only Ollama HTTP client, `ai/models/embeddings.py` `EmbeddingProvider` protocol + non-semantic `DeterministicHashEmbedder`, cosine similarity) with unit tests.
 
 ## Remaining Work
 - M18–M22: Optional local AI (Ollama provider, hybrid RAG with FAISS + FTS5 + historical cutoffs, LangChain grounded QA chains, LangGraph bounded workflows, AI frontend workspace).
