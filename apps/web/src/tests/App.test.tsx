@@ -37,4 +37,12 @@ describe("TestAfterlife Workbench", () => {
     fireEvent.click(btn);
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
+
+  it("opens Documentation page from navbar and explains features", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "Documentation" }));
+    expect(screen.getByRole("heading", { name: "Documentation" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Behavioural Survival Matrix" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Assertion Archaeology" })).toBeInTheDocument();
+  });
 });

@@ -55,6 +55,9 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
           </div>
         </NavLink>
         <div className="toolbar" style={{ margin: 0 }}>
+          <NavLink to="/docs" className="btn">
+            Docs
+          </NavLink>
           <a
             href="https://github.com/adityadivine/TestAfterlife"
             target="_blank"
@@ -1013,6 +1016,151 @@ function AIWorkspacePage({ demo }: { demo: DemoInvestigation }) {
   );
 }
 
+function DocsPage() {
+  const sections = [
+    {
+      title: "Overview",
+      route: "/overview",
+      what: "Summarizes the active investigation: commits scanned, confirmed deleted tests, conservative assertion changes, and sampled matrix observations.",
+      how: "Use the breakdown strip and Next Investigation Steps panel to jump straight into deleted tests, ambiguous lineages, weakened assertions, or patch proposals.",
+      note: "All metrics come directly from the active investigation bundle — no fabricated statistics.",
+    },
+    {
+      title: "Repository Observatory",
+      route: "/observatory",
+      what: "Documents repository identity, traversal scope (e.g., first-parent main), detected test frameworks, and explicit analysis limitations.",
+      how: "Check this page before interpreting any deletion count so you know whether abandoned branches or shallow history affect scope.",
+      note: "A test deleted on an abandoned branch is not automatically counted as deleted from main.",
+    },
+    {
+      title: "Behavioural Survival Matrix",
+      route: "/survival",
+      what: "Compares historical tests (rows) against sampled software revisions (columns) with explicit status labels and symbols.",
+      how: "Filter by test name or outcome, then click any cell to open the right-hand Evidence Inspector showing lineage ID, revision, provenance, and classification rationale.",
+      note: "Untested revisions remain Untested and are never interpolated. An assertion failure is an observed mismatch requiring investigation, not automatic proof of a regression.",
+    },
+    {
+      title: "Test Graveyard",
+      route: "/graveyard",
+      what: "Searchable catalogue of confirmed deleted historical tests separated from renames, relocations, and disabled tests.",
+      how: "Filter by text or framework (pytest / vitest), then click any row to inspect the deletion commit, commit message, historical assertions, and evidence class in the side panel.",
+      note: "Generic commit messages like 'chore: cleanup tests' are classified DOCUMENTED_UNCATEGORIZED and never claimed as redundant.",
+    },
+    {
+      title: "Test Genealogy Explorer",
+      route: "/genealogy",
+      what: "Reconstructs directed historical test lineages across renames, moves, splits, consolidations, and reintroductions.",
+      how: "Read the SVG lineage flow diagram alongside the structured edge table below it. Solid green edges mark deterministic matches; dashed amber edges preserve ambiguous candidates.",
+      note: "Heuristic similarity is never silently upgraded into confirmed logical identity.",
+    },
+    {
+      title: "Assertion Archaeology",
+      route: "/assertions",
+      what: "Tracks historical assertion changes independently of test names with side-by-side monospace diffs.",
+      how: "Compare the before (- red) and after (+ green) expressions alongside the conservative domain classification (numeric interval, collection length, exception hierarchy, string containment, or floating-point/JS equality semantics).",
+      note: "JavaScript loose (==) vs strict (===) equality, NaN, and pytest.approx comparisons are conservatively marked INCOMPARABLE.",
+    },
+    {
+      title: "Resurrection Laboratory",
+      route: "/resurrection",
+      what: "Prepares controlled transplantation plans across Exact, Mechanical (logged import path rewrites), and Assisted (approval-gated diff) modes.",
+      how: "Choose a historical test, target revision, and mode to preview the container isolation policy. Live execution requires the local engine and explicit human approval of an immutable SHA-256 plan digest.",
+      note: "Static Mode on GitHub Pages never executes external repository code or simulates container output.",
+    },
+    {
+      title: "Restoration Recommendations",
+      route: "/recommendations",
+      what: "Lists transparent, rule-based recommendations with inspectable positive and negative signals.",
+      how: "Review why a test is classified as INVESTIGATE_BEHAVIOURAL_CHANGE, LIKELY_OBSOLETE_WITH_EVIDENCE, or RESTORATION_CANDIDATE, and click Export Patch to download a proposal file.",
+      note: "Exported patches are marked DO NOT AUTO-APPLY and never modify external repositories.",
+    },
+    {
+      title: "Investigation Library",
+      route: "/library",
+      what: "Exports and validates portable versioned (v1) investigation JSON bundles.",
+      how: "Click Export Demo JSON (v1) to download the active investigation, or Validate Import JSON to check a local file's schema_version before loading.",
+      note: "Strictly rejects unsupported or missing schema_version fields.",
+    },
+    {
+      title: "AI Assistant (Optional)",
+      route: "/ai",
+      what: "Optional local-only investigation assistant powered by Ollama, hybrid RAG (SQLite FTS5 + vector RRF), strict citation validation, and bounded checkpointed workflows.",
+      how: "Choose a historical cutoff date and click a quick action or enter a question. In Static Mode, this shows a workflow preview; in Connected Mode it enforces citation checks and PAUSED_FOR_APPROVAL gating.",
+      note: "Zero mandatory paid APIs and zero silent cloud fallbacks. Deterministic features work completely without AI.",
+    },
+    {
+      title: "Engine & Settings",
+      route: "/settings",
+      what: "Provides local Python engine CLI commands and Light/Dark theme switching.",
+      how: "Run `uv run testafterlife doctor`, `uv run testafterlife scan <path>`, or `uv run testafterlife serve --port 8000` in the `engine/` directory to start the authenticated loopback API.",
+      note: "Session tokens are kept strictly in memory and never persisted in browser storage.",
+    },
+  ];
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Documentation</h1>
+          <p className="page-subtitle">
+            Complete guide to every TestAfterlife workspace, how to use each feature, and the
+            scientific and security boundaries enforced across the platform.
+          </p>
+        </div>
+        <NavLink to="/survival" className="btn btn-primary">
+          Open Survival Matrix
+        </NavLink>
+      </div>
+
+      <div className="panel" style={{ marginBottom: "1.25rem" }}>
+        <h2 className="section-title">Static Mode vs Connected Mode</h2>
+        <p className="muted" style={{ margin: 0 }}>
+          <strong>Static Mode (GitHub Pages):</strong> runs completely in your browser using the
+          clearly labeled Synthetic Demo dataset and v1 JSON artifact validation. Executes zero
+          external repository code.
+          <br />
+          <strong>Connected Mode (Local Engine):</strong> connects to your loopback-only FastAPI
+          server (<code>127.0.0.1</code>) with ephemeral Bearer token auth for real Git scanning,
+          fail-closed Docker container resurrection, and optional local Ollama AI workflows.
+        </p>
+      </div>
+
+      <div style={{ display: "grid", gap: "1rem" }}>
+        {sections.map((s) => (
+          <section key={s.route} className="panel">
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "0.5rem",
+                marginBottom: "0.5rem",
+              }}
+            >
+              <h2 className="section-title" style={{ margin: 0 }}>
+                {s.title}
+              </h2>
+              <NavLink to={s.route} className="btn">
+                Open {s.title}
+              </NavLink>
+            </div>
+            <p style={{ margin: "0 0 0.45rem", color: "var(--text)" }}>
+              <strong>What it does:</strong> {s.what}
+            </p>
+            <p style={{ margin: "0 0 0.45rem", color: "var(--text-secondary)" }}>
+              <strong>How to use it:</strong> {s.how}
+            </p>
+            <p className="muted" style={{ margin: 0, fontSize: "13px" }}>
+              <strong>Boundary:</strong> {s.note}
+            </p>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function SettingsPage() {
   return (
     <div>
@@ -1079,6 +1227,7 @@ function WorkspaceShell({
             <div className="nav-group-label">Workspace</div>
             <NavLink to="/library" className={linkClass}>Library</NavLink>
             <NavLink to="/ai" className={linkClass}>AI Assistant</NavLink>
+            <NavLink to="/docs" className={linkClass}>Documentation</NavLink>
             <NavLink to="/settings" className={linkClass}>Settings</NavLink>
           </div>
         </nav>
@@ -1139,6 +1288,7 @@ export function App() {
           <Route path="/recommendations" element={<RecommendationsPage demo={demo} />} />
           <Route path="/library" element={<LibraryPage demo={demo} />} />
           <Route path="/ai" element={<AIWorkspacePage demo={demo} />} />
+          <Route path="/docs" element={<DocsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Routes>
