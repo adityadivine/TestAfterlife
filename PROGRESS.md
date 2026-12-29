@@ -1,21 +1,18 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M16 — Core frontend workbench (complete, opening PR)
-- **Current Branch:** `feat/m16-core-workbench`
+- **Current Milestone:** M17 — Advanced frontend workspaces (complete, opening PR)
+- **Current Branch:** `feat/m17-advanced-workspaces`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `543ba40` (`origin/main`, M15 squash merge #17)
+- **Latest Known Remote Commit:** `484aed1` (`origin/main`, M16 squash merge #18)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M15
+- **CI Status:** Green on M16 (GitHub Pages deploying workbench)
 
 ## Completed Work
-- M00 (`#1`) through M15 (`#17`) squash merged to `main` (including GitHub Pages `#13`).
-- M16: Interactive React/TypeScript/HashRouter workbench (`apps/web/`) with Overview, Observatory, Test Graveyard (search/filter), Genealogy Explorer, Assertion Archaeology, **Behavioural Survival Matrix** (clickable cell evidence, untested never interpolated), and Investigation Library (v1 JSON export + validation).
-- Clearly labeled Static Mode banner and Synthetic Demo Data badge.
+- M00 (`#1`) through M16 (`#18`) squash merged to `main` (including GitHub Pages `#13`).
+- M17: Added Resurrection Laboratory (`/resurrection`), Restoration Recommendations & Patch Export (`/recommendations`), and Settings & Capabilities (`/settings`) workspaces with Vitest coverage.
 
 ## Remaining Work
-- M11–M15: Survival matrix, lost protection analysis, restoration recommendations, SQLite/CAS storage & contract parity, loopback FastAPI + SSE.
-- M16–M17: Full React workbench (Static + Connected modes).
-- M18–M22: Optional local AI (Ollama, hybrid RAG, LangChain, LangGraph, AI workspace).
+- M18–M22: Optional local AI (Ollama provider, hybrid RAG with FAISS + FTS5 + historical cutoffs, LangChain grounded QA chains, LangGraph bounded workflows, AI frontend workspace).
 - M23–M26: Evaluation benchmarks, hardening, independent audit, remediation & release readiness.
 
 ## Environment Limitations

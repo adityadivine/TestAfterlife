@@ -25,4 +25,12 @@ describe("TestAfterlife Workbench", () => {
     fireEvent.change(input, { target: { value: "legacy_csv" } });
     expect(screen.getByText(/test_legacy_csv_format/i)).toBeInTheDocument();
   });
+
+  it("navigates to Resurrection Lab and Recommendations", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "Resurrection Lab" }));
+    expect(screen.getByRole("heading", { name: "Resurrection Laboratory" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Recommendations" }));
+    expect(screen.getByRole("heading", { name: "Restoration Recommendations" })).toBeInTheDocument();
+  });
 });
