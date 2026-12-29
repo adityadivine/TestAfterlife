@@ -1,16 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M15 — Local API and job management (complete, opening PR)
-- **Current Branch:** `feat/m15-local-api`
+- **Current Milestone:** M16 — Core frontend workbench (complete, opening PR)
+- **Current Branch:** `feat/m16-core-workbench`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `642d040` (`origin/main`, M14 squash merge #16)
+- **Latest Known Remote Commit:** `543ba40` (`origin/main`, M15 squash merge #17)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M14
+- **CI Status:** Green on M15
 
 ## Completed Work
-- M00 (`#1`) through M14 (`#16`) squash merged to `main` (including GitHub Pages `#13`).
-- M15: Loopback-only FastAPI server (`api/app.py`) with ephemeral Bearer token auth, `Host` header DNS rebinding guard, strict CORS, CRUD for repositories/investigations/evidence, job cancel, and SSE stream with sequence IDs.
-- M15: Integration & security tests (`tests/integration/test_api.py`).
+- M00 (`#1`) through M15 (`#17`) squash merged to `main` (including GitHub Pages `#13`).
+- M16: Interactive React/TypeScript/HashRouter workbench (`apps/web/`) with Overview, Observatory, Test Graveyard (search/filter), Genealogy Explorer, Assertion Archaeology, **Behavioural Survival Matrix** (clickable cell evidence, untested never interpolated), and Investigation Library (v1 JSON export + validation).
+- Clearly labeled Static Mode banner and Synthetic Demo Data badge.
 
 ## Remaining Work
 - M11–M15: Survival matrix, lost protection analysis, restoration recommendations, SQLite/CAS storage & contract parity, loopback FastAPI + SSE.
