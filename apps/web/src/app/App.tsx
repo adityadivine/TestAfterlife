@@ -128,7 +128,7 @@ function LandingPage({
             <h1 className="hero-title">What did your test suite stop protecting?</h1>
             <p className="hero-description">
               Explore deleted tests, recover historical assertions, and investigate how software
-              behaviour changed across Git history — without executing untrusted code on your host.
+              behaviour changed across Git history, without executing untrusted code on your host.
             </p>
             <div className="actions-row">
               <NavLink to="/survival" className="btn-primary">
@@ -154,7 +154,7 @@ function LandingPage({
             >
               <div>
                 <div style={{ fontWeight: 600, fontSize: "15px", overflowWrap: "anywhere" }}>
-                  Interactive demonstration — <code className="mono">{sampleTest.name}</code>
+                  Interactive demonstration: <code className="mono">{sampleTest.name}</code>
                 </div>
                 <div className="meta-text">
                   Synthetic demo dataset · Select a revision to inspect its recorded outcome and
@@ -235,7 +235,7 @@ function LandingPage({
           </div>
         </section>
 
-        {/* Capabilities — Alternating Editorial Layouts */}
+        {/* Capabilities: Alternating Editorial Layouts */}
         <section id="product" className="site-section">
           <h2 className="section-heading">Built for historical test archaeology</h2>
           <p className="section-lead">
@@ -412,7 +412,7 @@ function LandingPage({
                     <StatusLabel status="ASSERTION_FAILURE" />
                   </td>
                   <td>Observed mismatch against the historical assertion.</td>
-                  <td>Not automatic proof of a regression — specification may have changed.</td>
+                  <td>Not automatic proof of a regression; specification may have changed.</td>
                 </tr>
                 <tr>
                   <td>
@@ -1052,7 +1052,7 @@ function ResurrectionLabPage({ demo }: { demo: DemoInvestigation }) {
         </select>
       </div>
       {test && (
-        <pre>{`# Static Mode Plan Preview — zero container executed in browser
+        <pre>{`# Static Mode Plan Preview (zero container executed in browser)
 # Isolation: --network=none --cap-drop=ALL --user=65534:65534 --read-only
 # Source: ${test.introducedCommit} -> Target: ${targetRev} | Mode: ${mode}
 ${test.assertions.join("\n")}`}</pre>
@@ -1063,8 +1063,8 @@ ${test.assertions.join("\n")}`}</pre>
 
 function RecommendationsPage({ demo }: { demo: DemoInvestigation }) {
   const recs = [
-    { name: demo.graveyard[0].name, cls: "INVESTIGATE_BEHAVIOURAL_CHANGE", pos: "baseline verified, no replacement, mismatch observed", neg: "—" },
-    { name: demo.graveyard[1].name, cls: "LIKELY_OBSOLETE_WITH_EVIDENCE", pos: "—", neg: "documented feature removed" },
+    { name: demo.graveyard[0].name, cls: "INVESTIGATE_BEHAVIOURAL_CHANGE", pos: "baseline verified, no replacement, mismatch observed", neg: "None" },
+    { name: demo.graveyard[1].name, cls: "LIKELY_OBSOLETE_WITH_EVIDENCE", pos: "None", neg: "documented feature removed" },
     { name: demo.graveyard[2].name, cls: "RESTORATION_CANDIDATE", pos: "baseline verified, adds coverage", neg: "historically flaky" },
   ];
   const downloadPatch = (name: string) => {
