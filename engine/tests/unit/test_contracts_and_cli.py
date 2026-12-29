@@ -67,3 +67,12 @@ def test_cross_runtime_repository_v1_fixture_parity() -> None:
     assert parsed.id == "repo-synthetic-001"
     assert parsed.schema_version == "v1"
     assert parsed.is_synthetic is True
+
+
+def test_cli_scan_current_repo_json() -> None:
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[3]
+    result = runner.invoke(app, ["scan", str(repo_root), "--max-commits", "3", "--json"])
+    assert result.exit_code == 0
+    assert '"commits_scanned"' in result.stdout
