@@ -570,6 +570,86 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
   );
 }
 
+function LineageSvgGraph({ lineage }: { lineage: DemoInvestigation["lineages"][number] }) {
+  const nodes = Array.from(new Set(lineage.edges.flatMap((e) => [e.from, e.to])));
+  const width = 760;
+  const colGap = nodes.length > 1 ? Math.max(190, Math.floor((width - 140) / Math.max(nodes.length - 1, 1))) : 0;
+  const height = lineage.edges.length > 1 ? 156 : 112;
+  const pos: Record<string, { x: number; y: number }> = {};
+  nodes.forEach((id, i) => {
+    const isSplit = nodes.length >= 3 && i >= 1;
+    pos[id] = {
+      x: 70 + (isSplit && i === 2 ? colGap : i * colGap),
+      y: isSplit ? (i === 1 ? 44 : 112) : height / 2,
+    };
+  });
+
+  return (
+    <div style={{ overflowX: "auto", marginBottom: "1rem" }}>
+      <svg
+        role="img"
+        aria-label={`Lineage diagram for ${lineage.name}`}
+        viewBox={`0 0 ${Math.max(width, 200 + nodes.length * 160)} ${height}`}
+        style={{ width: "100%", maxWidth: "820px", height: `${height}px`, display: "block" }}
+      >
+        {lineage.edges.map((e, i) => {
+          const a = pos[e.from];
+          const b = pos[e.to];
+          if (!a || !b) return null;
+          return (
+            <g key={i}>
+              <line
+                x1={a.x + 10}
+                y1={a.y}
+                x2={b.x - 10}
+                y2={b.y}
+                stroke={e.ambiguous ? "var(--accent)" : "var(--pass-fg)"}
+                strokeWidth="2"
+                strokeDasharray={e.ambiguous ? "5 4" : undefined}
+              />
+              <text
+                x={(a.x + b.x) / 2}
+                y={(a.y + b.y) / 2 - 8}
+                textAnchor="middle"
+                fill="var(--muted)"
+                fontSize="11.5"
+                fontFamily="var(--mono)"
+              >
+                {e.relation}
+              </text>
+            </g>
+          );
+        })}
+        {nodes.map((id) => {
+          const p = pos[id];
+          return (
+            <g key={id}>
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r="8"
+                fill="var(--surface)"
+                stroke={lineage.status === "ambiguous" ? "var(--accent)" : "var(--pass-fg)"}
+                strokeWidth="2.5"
+              />
+              <text
+                x={p.x}
+                y={p.y + 24}
+                textAnchor="middle"
+                fill="var(--text)"
+                fontSize="12"
+                fontFamily="var(--mono)"
+              >
+                {id}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
   return (
     <div>
@@ -577,7 +657,8 @@ function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
         <div>
           <h1 className="page-title">Test Genealogy Explorer</h1>
           <p className="page-subtitle">
-            Directed historical lineages across renames, splits, and ambiguous candidates.
+            Directed historical lineages across renames, splits, and ambiguous candidates. Solid
+            green edges indicate deterministic matches; dashed amber edges preserve ambiguity.
           </p>
         </div>
       </div>
@@ -592,6 +673,7 @@ function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
                 {lin.status}
               </span>
             </div>
+            <LineageSvgGraph lineage={lin} />
             <div className="table-wrap">
               <table>
                 <thead>
