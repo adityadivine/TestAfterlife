@@ -1,15 +1,15 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M22 — AI frontend workspace (complete, opening PR)
-- **Current Branch:** `feat/m22-ai-workspace`
+- **Current Milestone:** M23 — Research benchmarks and evaluation (complete, opening PR)
+- **Current Branch:** `test/m23-research-evaluation`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `73123b6` (`origin/main`, M21 squash merge #23)
+- **Latest Known Remote Commit:** `c7473fb` (`origin/main`, M22 squash merge #24)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M21
+- **CI Status:** Green on M22
 
 ## Completed Work
-- M00 (`#1`) through M21 (`#23`) squash merged to `main`.
-- M22: Optional AI Assistant workspace (`/ai`) in `apps/web/` with honest Static Mode offline disclosure, historical cutoff picker, contextual quick actions, workflow preview, and Ollama setup instructions + Vitest coverage.
+- M00 (`#1`) through M22 (`#24`) squash merged to `main`.
+- M23: Added reproducible benchmark runner (`benchmarks/run_benchmarks.py`) and real measured synthetic output (`benchmarks/results-synthetic.json`, 69.86ms).
 
 ## Remaining Work
 - M18–M22: Optional local AI (Ollama provider, hybrid RAG with FAISS + FTS5 + historical cutoffs, LangChain grounded QA chains, LangGraph bounded workflows, AI frontend workspace).
