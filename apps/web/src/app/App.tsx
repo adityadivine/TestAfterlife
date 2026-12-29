@@ -476,6 +476,13 @@ uv run testafterlife scan .. --max-commits 25`}</pre>
               GitHub
             </a>
             <a
+              href="https://www.linkedin.com/in/adityadivine/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              LinkedIn
+            </a>
+            <a
               href="https://mail.google.com/mail/?view=cm&fs=1&to=aditya.swe.work@gmail.com"
               target="_blank"
               rel="noreferrer"
