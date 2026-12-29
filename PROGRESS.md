@@ -1,16 +1,16 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M20 — Grounded QA & citation validation (complete, opening PR)
-- **Current Branch:** `feat/m20-langchain-intelligence`
+- **Current Milestone:** M21 — Bounded investigation workflows (complete, opening PR)
+- **Current Branch:** `feat/m21-langgraph-investigations`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `83681e4` (`origin/main`, M19 squash merge #21)
+- **Latest Known Remote Commit:** `7506cd3` (`origin/main`, M20 squash merge #22)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M19
+- **CI Status:** Green on M20
 
 ## Completed Work
-- M00 (`#1`) through M19 (`#21`) squash merged to `main`.
-- M20: Grounded QA prompt framing (untrusted `<evidence>` delimiters), Pydantic claim/response models, and deterministic citation validator rejecting fabricated and post-cutoff citations (`ai/chains/grounded_qa.py`).
-- M20: Unit tests (`tests/unit/test_grounded_qa.py`).
+- M00 (`#1`) through M20 (`#22`) squash merged to `main`.
+- M21: Bounded typed-state investigation workflow (`ai/agents/workflow.py`) with step budgets, SQLite checkpoint persistence/reload, and mandatory `PAUSED_FOR_APPROVAL` gate before experiment execution.
+- M21: Unit tests (`tests/unit/test_workflow.py`).
 
 ## Remaining Work
 - M18–M22: Optional local AI (Ollama provider, hybrid RAG with FAISS + FTS5 + historical cutoffs, LangChain grounded QA chains, LangGraph bounded workflows, AI frontend workspace).
