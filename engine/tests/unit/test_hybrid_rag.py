@@ -74,4 +74,7 @@ def test_historical_cutoff_prevents_future_leakage(tmp_path: Path) -> None:
         exclude_present_day_experiments=True,
     )
     assert [h.chunk.evidence_id for h in hits] == ["ev-2022"]
+    assert idx.delete_evidence("ev-2022") == 1
+    remaining = idx.search("session expiration", repository_id="r1")
+    assert "ev-2022" not in [h.chunk.evidence_id for h in remaining]
     idx.close()
