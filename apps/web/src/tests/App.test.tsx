@@ -38,4 +38,13 @@ describe("TestAfterlife Product Experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /Theme: Light/i }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
+
+  it("toggles Light/Dark theme with Ctrl+B", () => {
+    render(<App />);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    fireEvent.keyDown(window, { key: "b", ctrlKey: true });
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    fireEvent.keyDown(window, { key: "B", ctrlKey: true });
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
 });
