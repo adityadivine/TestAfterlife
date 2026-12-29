@@ -59,4 +59,16 @@ describe("TestAfterlife Product Experience", () => {
       screen.getByRole("heading", { name: "What did your test suite stop protecting?" }),
     ).toBeInTheDocument();
   });
+
+  it("renders About and Contact pages with maintainer details and Gmail form", () => {
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("link", { name: "About" })[0]);
+    expect(screen.getByRole("heading", { name: "About TestAfterlife" })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("link", { name: "Contact" })[0]);
+    expect(screen.getByRole("heading", { name: "Contact us" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Contact email form")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "linkedin.com/in/adityadivine" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "github.com/adityadivine" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send via Gmail" })).toBeInTheDocument();
+  });
 });

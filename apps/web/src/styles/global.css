@@ -147,7 +147,8 @@ pre {
 }
 
 .input,
-.select {
+.select,
+.textarea {
   font: inherit;
   font-size: 14px;
   padding: 0.5rem 0.75rem;
@@ -155,6 +156,24 @@ pre {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 /* Public Website Layout */
