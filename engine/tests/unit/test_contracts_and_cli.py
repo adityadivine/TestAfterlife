@@ -57,3 +57,13 @@ def test_repository_contract_defaults() -> None:
     assert repo.schema_version == "v1"
     assert repo.is_synthetic is True
     assert EpistemicClass.OBSERVED.value == "OBSERVED"
+
+
+def test_cross_runtime_repository_v1_fixture_parity() -> None:
+    from pathlib import Path
+
+    fixture = Path(__file__).resolve().parents[3] / "packages/contracts/examples/repository-v1.json"
+    parsed = RepositoryRecord.model_validate_json(fixture.read_text(encoding="utf-8"))
+    assert parsed.id == "repo-synthetic-001"
+    assert parsed.schema_version == "v1"
+    assert parsed.is_synthetic is True
