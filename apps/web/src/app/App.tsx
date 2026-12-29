@@ -134,7 +134,7 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
                   historical assertion.
                 </div>
               </div>
-              <div role="tablist" aria-label="Sampled revisions" style={{ display: "flex", gap: "0.25rem" }}>
+              <div role="tablist" aria-label="Sampled revisions" style={{ display: "flex", flexWrap: "wrap", gap: "0.25rem" }}>
                 {demo.revisions.map((rev) => (
                   <button
                     key={rev}
@@ -452,17 +452,33 @@ uv run testafterlife scan .. --max-commits 25`}</pre>
           <div>
             <strong>TestAfterlife</strong> — Open-source software archaeology laboratory.
             <br />
-            <span className="meta-text">MIT License · Aditya Raj (aditya.swe.work@gmail.com)</span>
+            <span className="meta-text">
+              MIT License · Aditya Raj ·{" "}
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=aditya.swe.work@gmail.com"
+                target="_blank"
+                rel="noreferrer"
+              >
+                aditya.swe.work@gmail.com
+              </a>
+            </span>
           </div>
           <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
             <NavLink to="/survival">Workspace</NavLink>
             <NavLink to="/docs">Documentation</NavLink>
             <a
-              href="https://github.com/adityadivine/TestAfterlife"
+              href="https://github.com/adityadivine"
               target="_blank"
               rel="noreferrer"
             >
               GitHub
+            </a>
+            <a
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=aditya.swe.work@gmail.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Email
             </a>
           </div>
         </div>
@@ -632,8 +648,7 @@ function SurvivalMatrixPage({ demo }: { demo: DemoInvestigation }) {
       <div className="toolbar">
         <input
           aria-label="Search matrix tests"
-          className="input"
-          style={{ minWidth: "240px" }}
+          className="input toolbar-input"
           placeholder="Filter historical tests..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -766,8 +781,7 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
       <div className="toolbar">
         <input
           aria-label="Filter graveyard"
-          className="input"
-          style={{ minWidth: "240px" }}
+          className="input toolbar-input"
           placeholder="Search test name or commit..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -869,7 +883,7 @@ function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
                 role="img"
                 aria-label={`Lineage diagram for ${lin.name}`}
                 viewBox={`0 0 640 ${height}`}
-                style={{ width: "100%", maxWidth: "680px", height: `${height}px`, display: "block", margin: "0.75rem 0" }}
+                style={{ width: "100%", maxWidth: "680px", height: "auto", display: "block", margin: "0.75rem 0" }}
               >
                 {lin.edges.map((e, i) => {
                   const a = pos[e.from];
@@ -1159,7 +1173,7 @@ function AIWorkspacePage({ demo }: { demo: DemoInvestigation }) {
         <button type="button" className="btn-secondary" onClick={() => runPreview("Compare status_code == 201 vs < 400")}>Compare assertion</button>
       </div>
       <div className="toolbar">
-        <input aria-label="AI investigation question" className="input" style={{ flex: 1, minWidth: "240px" }} placeholder="Ask an evidence-grounded question..." value={question} onChange={(e) => setQuestion(e.target.value)} />
+        <input aria-label="AI investigation question" className="input toolbar-input" style={{ flex: 1 }} placeholder="Ask an evidence-grounded question..." value={question} onChange={(e) => setQuestion(e.target.value)} />
         <button type="button" className="btn-primary" onClick={() => runPreview(question || "Summarize deleted tests")}>Preview workflow</button>
       </div>
       {preview && <p className="meta-text">{preview}</p>}

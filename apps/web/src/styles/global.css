@@ -472,9 +472,15 @@ pre {
   margin-bottom: 1.25rem;
 }
 
+.toolbar-input {
+  min-width: 240px;
+}
+
 /* Analytical Tables & Survival Matrix (NO coloured cell backgrounds or individual cell borders) */
 .data-table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 .data-table {
@@ -635,6 +641,7 @@ pre {
     padding: 0.65rem 0.75rem;
     flex-direction: row;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     gap: 0.75rem;
   }
   .ws-nav-section {
@@ -680,5 +687,43 @@ pre {
   .steps-list,
   .diff-pair {
     grid-template-columns: 1fr;
+  }
+  .toolbar-input {
+    min-width: 0;
+    width: 100%;
+  }
+  .toolbar .select {
+    width: 100%;
+  }
+  .site-section {
+    padding-top: 2.75rem;
+    padding-bottom: 2.75rem;
+  }
+  .hero-title {
+    font-size: clamp(32px, 8vw, 44px);
+  }
+  .hero-description {
+    font-size: 16.5px;
+  }
+  .section-heading {
+    font-size: 24px;
+  }
+  .btn-primary,
+  .btn-secondary {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .metrics-strip {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .site-footer-inner {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .ws-topbar-left {
+    gap: 0.4rem;
   }
 }
