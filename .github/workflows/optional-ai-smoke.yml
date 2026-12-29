@@ -1,0 +1,26 @@
+name: Optional AI Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ai-extra-smoke:
+    name: Verify Optional [ai] Dependencies (no large model download)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Set up Python
+        run: uv python install 3.12
+      - name: Install engine with optional [ai] extra
+        run: uv sync --extra dev --extra ai
+      - name: Run AI unit & contract tests
+        run: |
+          uv run python -c "import langchain_core, langgraph, faiss, sentence_transformers; print('AI_EXTRAS_OK')"
+          uv run pytest tests/unit/test_ai_foundation.py tests/unit/test_hybrid_rag.py tests/unit/test_grounded_qa.py tests/unit/test_workflow.py

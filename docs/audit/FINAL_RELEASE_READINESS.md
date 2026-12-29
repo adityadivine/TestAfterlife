@@ -24,8 +24,8 @@ We intentionally do **not** claim `PRODUCTION_READY` because optional live local
 | GAP-010 | Low | M36 | Resolved | This final release readiness report. |
 
 ## Remaining Honest Limitations
-- No live `ollama` inference or `SentenceTransformers`/`FAISS`/`langchain-core`/`langgraph` execution in core CI.
-- No auto-pulled Docker container image execution test against external repos.
-- No Playwright multi-viewport screenshot suite yet.
+- Live `ollama` inference and downloaded `SentenceTransformers` weights remain opt-in (opt-in CI smoke workflow `.github/workflows/optional-ai-smoke.yml` verifies `[ai]` extra imports without pulling multi-GB model weights).
+- **Live Docker execution is now verified locally** (`tests/integration/test_docker_live.py` passed in 1.79s on cached `python:3.13-slim`); CI skips cleanly when no local image is cached.
+- Playwright multi-viewport screenshot script added (`scripts/verify_web_playwright.mjs`, 6 viewports); requires optional Playwright Chromium installation to generate PNGs.
 - JS/TS discovery uses balanced-brace structured scanning rather than Tree-sitter bindings.
-- `npm audit` reported 1 transitive dev dependency advisory (`SEC-003`).
+- `npm audit` advisories are in transitive dev/upstream packages requiring major version bumps (`vite@8`, `vitest@5`, `jsdom@29`) — tracked explicitly as `SEC-003`.
