@@ -1,16 +1,15 @@
 # PROGRESS.md — Durable Execution Checkpoint
 
-- **Current Milestone:** M21 — Bounded investigation workflows (complete, opening PR)
-- **Current Branch:** `feat/m21-langgraph-investigations`
+- **Current Milestone:** M22 — AI frontend workspace (complete, opening PR)
+- **Current Branch:** `feat/m22-ai-workspace`
 - **Latest Local Commit:** (pending commit)
-- **Latest Known Remote Commit:** `7506cd3` (`origin/main`, M20 squash merge #22)
+- **Latest Known Remote Commit:** `73123b6` (`origin/main`, M21 squash merge #23)
 - **Open Pull Requests:** None
-- **CI Status:** Green on M20
+- **CI Status:** Green on M21
 
 ## Completed Work
-- M00 (`#1`) through M20 (`#22`) squash merged to `main`.
-- M21: Bounded typed-state investigation workflow (`ai/agents/workflow.py`) with step budgets, SQLite checkpoint persistence/reload, and mandatory `PAUSED_FOR_APPROVAL` gate before experiment execution.
-- M21: Unit tests (`tests/unit/test_workflow.py`).
+- M00 (`#1`) through M21 (`#23`) squash merged to `main`.
+- M22: Optional AI Assistant workspace (`/ai`) in `apps/web/` with honest Static Mode offline disclosure, historical cutoff picker, contextual quick actions, workflow preview, and Ollama setup instructions + Vitest coverage.
 
 ## Remaining Work
 - M18–M22: Optional local AI (Ollama provider, hybrid RAG with FAISS + FTS5 + historical cutoffs, LangChain grounded QA chains, LangGraph bounded workflows, AI frontend workspace).
