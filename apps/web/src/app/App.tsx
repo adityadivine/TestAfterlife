@@ -242,7 +242,18 @@ function ContactPage() {
   const [senderEmail, setSenderEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
   const recipient = "aditya.swe.work@gmail.com";
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(recipient);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   const buildSubjectAndBody = () => {
     const finalSubject = subject.trim() || "TestAfterlife inquiry";
@@ -275,101 +286,114 @@ function ContactPage() {
       <main>
         <section className="site-section">
           <div className="hero-block">
-            <h1 className="hero-title" style={{ fontSize: "clamp(32px, 4vw, 44px)" }}>
+            <h1 className="hero-title" style={{ fontSize: "clamp(34px, 4.2vw, 46px)" }}>
               Contact us
             </h1>
-            <p className="hero-description">
+            <p className="hero-description" style={{ marginBottom: 0 }}>
               Questions, research collaborations, bug reports, or feedback on TestAfterlife are
               always welcome. Reach out directly or compose an email below.
             </p>
           </div>
 
-          <div className="editorial-row" style={{ alignItems: "start" }}>
-            <div style={{ display: "grid", gap: "1.25rem" }}>
-              <div>
-                <h2 style={{ fontSize: "19px", fontWeight: 600, margin: "0 0 0.75rem" }}>
-                  Maintainer details
-                </h2>
-                <div className="data-table-wrap">
-                  <table className="data-table">
-                    <tbody>
-                      <tr>
-                        <td style={{ fontWeight: 600, width: "120px" }}>Name</td>
-                        <td>Aditya Raj</td>
-                      </tr>
-                      <tr>
-                        <td style={{ fontWeight: 600 }}>Email</td>
-                        <td>
-                          <a
-                            href={`https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mono"
-                          >
-                            {recipient}
-                          </a>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style={{ fontWeight: 600 }}>LinkedIn</td>
-                        <td>
-                          <a
-                            href="https://www.linkedin.com/in/adityadivine/"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            linkedin.com/in/adityadivine
-                          </a>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style={{ fontWeight: 600 }}>GitHub</td>
-                        <td>
-                          <a
-                            href="https://github.com/adityadivine"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            github.com/adityadivine
-                          </a>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+          <div className="contact-grid">
+            <div className="contact-card">
+              <h2 className="contact-card-title">Direct channels</h2>
               <p className="meta-text" style={{ margin: 0 }}>
-                Submitting the form opens Gmail (or your default mail app such as Apple Mail) with
-                your message pre-filled. No messages are stored on any server.
+                Maintainer contact details and public profiles.
+              </p>
+              <ul className="contact-list">
+                <li>
+                  <span className="contact-list-label">Maintainer</span>
+                  <span style={{ fontWeight: 500 }}>Aditya Raj</span>
+                </li>
+                <li>
+                  <span className="contact-list-label">Email</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <a
+                      href={`https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mono"
+                      style={{ fontSize: "13px" }}
+                    >
+                      {recipient}
+                    </a>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ padding: "0.25rem 0.55rem", fontSize: "12px" }}
+                      onClick={() => void copyEmail()}
+                    >
+                      {copied ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                </li>
+                <li>
+                  <span className="contact-list-label">LinkedIn</span>
+                  <a
+                    href="https://www.linkedin.com/in/adityadivine/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    linkedin.com/in/adityadivine
+                  </a>
+                </li>
+                <li>
+                  <span className="contact-list-label">GitHub</span>
+                  <a
+                    href="https://github.com/adityadivine"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    github.com/adityadivine
+                  </a>
+                </li>
+                <li>
+                  <span className="contact-list-label">License</span>
+                  <span>MIT (Open source)</span>
+                </li>
+              </ul>
+              <p className="contact-note">
+                No form data is sent to or stored on any server. Submitting opens Gmail or your
+                default mail client with your draft pre-filled.
               </p>
             </div>
 
             <form
               onSubmit={openGmail}
-              style={{ display: "grid", gap: "1rem", width: "100%" }}
+              className="contact-card"
+              style={{ display: "grid", gap: "1.15rem", width: "100%" }}
               aria-label="Contact email form"
             >
-              <div className="form-field">
-                <label htmlFor="contact-name" className="form-label">Name</label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  className="input"
-                  placeholder="Your name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
+              <div>
+                <h2 className="contact-card-title">Send a message</h2>
+                <p className="meta-text" style={{ margin: 0 }}>
+                  Draft your email here and launch it in Gmail or Apple Mail.
+                </p>
               </div>
-              <div className="form-field">
-                <label htmlFor="contact-email" className="form-label">Your email</label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  className="input"
-                  placeholder="you@example.com"
-                  value={senderEmail}
-                  onChange={(e) => setSenderEmail(e.target.value)}
-                />
+              <div className="form-row-2">
+                <div className="form-field">
+                  <label htmlFor="contact-name" className="form-label">Name</label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    className="input"
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="contact-email" className="form-label">Your email</label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    className="input"
+                    placeholder="you@example.com"
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                  />
+                </div>
               </div>
               <div className="form-field">
                 <label htmlFor="contact-subject" className="form-label">Subject</label>
@@ -387,19 +411,32 @@ function ContactPage() {
                 <textarea
                   id="contact-message"
                   className="textarea"
-                  placeholder="Write your message..."
+                  placeholder="Tell us about your question, bug report, or collaboration idea..."
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
               </div>
-              <div className="actions-row">
-                <button type="submit" className="btn-primary">
-                  Send via Gmail
-                </button>
-                <button type="button" className="btn-secondary" onClick={openMailApp}>
-                  Open Mail app (Apple Mail)
-                </button>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.75rem",
+                  paddingTop: "0.5rem",
+                  borderTop: "1px solid var(--border)",
+                }}
+              >
+                <div className="actions-row">
+                  <button type="submit" className="btn-primary">
+                    Send via Gmail
+                  </button>
+                  <button type="button" className="btn-secondary" onClick={openMailApp}>
+                    Open Mail app (Apple Mail)
+                  </button>
+                </div>
+                <span className="meta-text">Replies go to your email</span>
               </div>
             </form>
           </div>
