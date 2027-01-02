@@ -1,20 +1,32 @@
-# PROGRESS.md — Final Checkpoint (M00–M36 Complete)
+# PROGRESS.md
 
-- **Current Milestone:** M36 — Final independent release verification (complete, opening final PR #38)
-- **Current Branch:** `audit/m36-final-release-verification`
-- **Latest Known Remote Commit:** `a4ef63e` (`origin/main`, M35 squash merge #37)
-- **Release Classification:** `BETA_WITH_LIMITATIONS`
+- **Current Status:** Complete Product Experience Rebuild & UI Audit Overhaul shipped and deployed to GitHub Pages.
+- **Latest Verified `main` Commit:** `98a4fe7` (PR #61)
 - **Live Static Site:** https://adityadivine.github.io/TestAfterlife/
-- **Total Merged Milestones:** M00–M35 (37 PRs squash-merged cleanly to `main`)
+- **Release Classification:** `BETA_WITH_LIMITATIONS` (live Docker isolation verified locally; optional local AI not exercised in core CI; 1 dev/transitive `npm audit` advisory tracked as `SEC-003`)
 
-## Completed Audit & Remediation Cycle (M27–M36)
-- M27 (`#29`): Comprehensive post-implementation audit (`GAP-001`–`GAP-010`).
-- M28 (`#30`): Genealogy `TEST_MERGED` fix & `NaN`/`pytest.approx` assertion guards.
-- M29 (`#31`): Cross-plan approval replay & TOCTOU security regression tests.
-- M30 (`#32`): Survival matrix conflicting observation detection (`FLAKY`).
-- M31 (`#33`): Hybrid RAG `index_metadata` stale-embedder check & `delete_evidence()`.
-- M32 (`#34`): Temporal query modes (`RETROSPECTIVE_INVESTIGATION` vs `HISTORICAL_KNOWLEDGE_RECONSTRUCTION`).
-- M33 (`#35`): Connected-mode loopback-only `LocalEngineClient` (`apps/web/src/lib/apiClient.ts`).
-- M34 (`#36`): Expanded synthetic benchmarks (`7/7` assertion cases, `69.29ms`).
-- M35 (`#37`): CLI `scan` and loopback `serve` commands.
-- M36: Final release readiness assessment (`docs/audit/FINAL_RELEASE_READINESS.md`).
+## Product & UI Overhaul (PRs #44–#62)
+- `#44` — Enforced mandatory colour & anti-slop validator (`scripts/validate_colours.mjs`) in CI.
+- `#45` — Added `#/docs` feature guide.
+- `#46` — Complete light-default product website & neutral spreadsheet-style workspace rebuild (zero gradients, zero neon, zero shadows, zero pills, transparent borderless `.matrix-cell`), minimal geometric `BrandMark` & `favicon.svg`, smooth scroll-to-top logo, mobile responsiveness, footer GitHub & Gmail contact links.
+- `#47` — Added LinkedIn footer link & global `Ctrl+B` (`⌘+B`) Light/Dark theme shortcut.
+- `#48` — Added `Dark` / `Light` toggle button to the landing page navbar.
+- `#49` — Fixed `HashRouter` section links (`Product`, `How it works`) using smooth `scrollIntoView` + fallback route.
+- `#50` — Visually separated sidebar section headers (`Investigation`, `Experimentation`, `Workspace`) with dividers and child indentation.
+- `#51` — Removed all em dashes from `apps/web/`.
+- `#52` — Aligned landing Z-grid rows to a symmetric 50/50 column spine.
+- `#53` — Added `#/about` and `#/contact` pages with maintainer details and pre-filled Gmail / default mail app form.
+- `#54` — Eliminated mobile horizontal overflow (`440x956`) and restored navbar CTA button specificity.
+- `#55` — Added corporate framing (`1px solid var(--border)`, `8px` radii), KPI dividers, table header bands, and refined typography.
+- `#56` — Renamed `Contact` links to `Contact us`.
+- `#57` — Kept one constant `PublicHeader` across every public and workspace route.
+- `#58` — Redesigned `#/contact` into balanced two-card layout with one-click email `Copy` button.
+- `#59` — Tightened spacing and widened desktop content frame (`1360px` public, full-width workspace).
+- `#60` — Fixed all live UI audit findings (`ScrollToTop`, active nav underlines, `humanizeEnum()`, `CopyButton`, upgraded landing previews, richer `#/survival` Evidence Inspector, full-width directional SVG node cards in `#/genealogy`, semantic-text coloured diffs + search filter in `#/assertions`).
+- `#61` — Applied tasteful slate-blue brand accent (`#365C82` light / `#92AFCB` dark) across CTAs, `BrandMark`, `favicon.svg`, active states, step rules, and KPI numbers.
+- `#62` — Fixed `#/graveyard` `Category` clipping and detail heading mid-word wrap; synced `PROGRESS.md`.
+
+## Earlier Engineering Milestones (M00–M37)
+- M00–M26 (`#1`–`#28`): Monorepo, hardened Git history, syntax-aware test discovery, genealogy, assertion archaeology, graveyard, resurrection planning, isolated runner, survival matrix, local FastAPI API, React workbench, optional local AI foundation & hybrid RAG.
+- M27–M36 (`#29`–`#38`): Comprehensive post-implementation audit, genealogy `TEST_MERGED` & `NaN`/`pytest.approx` fixes, approval replay/TOCTOU security tests, conflicting observation detection, stale-embedder checks, temporal query modes, `LocalEngineClient`, synthetic benchmarks, CLI `scan`/`serve`, final readiness assessment.
+- M37 (`#39`): Live hardened Docker execution test, optional AI smoke workflow, Playwright verification script, `npm audit` breakdown.

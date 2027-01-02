@@ -1272,7 +1272,7 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
                     </div>
                   </td>
                   <td className="mono">{item.framework}</td>
-                  <td className="meta-text" style={{ whiteSpace: "nowrap" }} title={item.category}>
+                  <td className="meta-text" title={item.category}>
                     {humanizeEnum(item.category)}
                   </td>
                 </tr>
@@ -1280,13 +1280,22 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
             </tbody>
           </table>
         </div>
-        {active && (
+        {active && (() => {
+          const parts = active.name.split("::");
+          const filePath = parts.length > 1 ? parts[0] : null;
+          const shortName = parts.length > 1 ? parts.slice(1).join("::") : active.name;
+          return (
           <aside className="ws-inspector">
             <div className="meta-text" style={{ marginBottom: "0.25rem" }}>
               Deleted test details
             </div>
-            <h2 className="mono" style={{ fontSize: "14px", fontWeight: 600, margin: "0 0 0.5rem", overflowWrap: "anywhere" }}>
-              {active.name}
+            {filePath && (
+              <div className="mono meta-text" style={{ fontSize: "12px", marginBottom: "0.15rem" }}>
+                {filePath}
+              </div>
+            )}
+            <h2 className="mono" style={{ fontSize: "15px", fontWeight: 600, margin: "0 0 0.5rem" }}>
+              {shortName}
             </h2>
             <div className="meta-text" style={{ marginBottom: "0.75rem" }} title={active.category}>
               {humanizeEnum(active.category)} · <span className="mono">{active.introducedCommit} → {active.deletedCommit}</span>
@@ -1300,7 +1309,8 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
             </div>
             <pre>{active.assertions.join("\n")}</pre>
           </aside>
-        )}
+          );
+        })()}
       </div>
     </div>
   );
