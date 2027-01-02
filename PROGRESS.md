@@ -1,9 +1,14 @@
 # PROGRESS.md
 
-- **Current Status:** Complete Product Experience Rebuild & UI Audit Overhaul shipped and deployed to GitHub Pages.
-- **Latest Verified `main` Commit:** `98a4fe7` (PR #61)
+- **Current Status:** Approaching 1.0 — security clean (0 npm advisories), Connected Mode & live JSON import wired, Playwright multi-viewport CI added.
+- **Latest Verified `main` Commit:** `db57a81` (PR #64)
 - **Live Static Site:** https://adityadivine.github.io/TestAfterlife/
-- **Release Classification:** `BETA_WITH_LIMITATIONS` (live Docker isolation verified locally; optional local AI not exercised in core CI; 1 dev/transitive `npm audit` advisory tracked as `SEC-003`)
+- **Release Classification:** `BETA_WITH_LIMITATIONS` (live Docker isolation verified locally; optional local AI not exercised in core CI; Tree-sitter JS/TS & real-world OSS benchmarks remain post-beta 1.0 items)
+
+## 1.0 Push (PRs #63–#65)
+- `#63` — Upgraded `zod` (v4), `react-router-dom` (v7), `vite` (v8.4.6), `vitest` (v5.1.2), `@vitejs/plugin-react`, `jsdom`, and `@testing-library/jest-dom` (`npm audit --audit-level=moderate`: **0 vulnerabilities**); polished `#/` mobile demo title wrapping.
+- `#64` — Wired Connected Mode (loopback only) on `#/settings` via `LocalEngineClient` (`listRepositories`, `getInvestigation`, in-memory Bearer token) and live v1 JSON bundle import on `#/library` with **Reset to demo**.
+- `#65` — Upgraded `scripts/verify_web_playwright.mjs` to fail on console errors/overflow across 3 viewports × 7 routes and added `.github/workflows/playwright.yml`.
 
 ## Product & UI Overhaul (PRs #44–#62)
 - `#44` — Enforced mandatory colour & anti-slop validator (`scripts/validate_colours.mjs`) in CI.
