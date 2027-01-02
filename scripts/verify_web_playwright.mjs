@@ -1,6 +1,6 @@
 /**
  * Multi-viewport Playwright verification script.
- * Fails with non-zero exit code on console errors or horizontal overflow.
+ * Fails with non-zero exit code on unexpected console errors or horizontal overflow.
  * Usage:
  *   npm run build
  *   npx vite preview --port 4173 --strictPort &
@@ -34,7 +34,13 @@ const browser = await chromium.launch();
 try {
   for (const vp of VIEWPORTS) {
     const page = await browser.newPage({ viewport: vp });
+    const badResponses = [];
     const consoleErrors = [];
+    page.on("response", (res) => {
+      if (res.status() >= 400) {
+        badResponses.push(`${res.status()} ${res.url()}`);
+      }
+    });
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
     });
@@ -55,8 +61,17 @@ try {
       }
       console.log(`${vp.width}x${vp.height} #${route}: overflow=${hasOverflow}`);
     }
-    if (consoleErrors.length > 0) {
-      failures.push(`${vp.width}x${vp.height}: console errors: ${consoleErrors.join(" | ")}`);
+    const nonFaviconBad = badResponses.filter((r) => !r.endsWith("/favicon.ico"));
+    if (nonFaviconBad.length > 0) {
+      failures.push(`${vp.width}x${vp.height}: HTTP errors: ${nonFaviconBad.join(" | ")}`);
+    } else if (badResponses.length > 0) {
+      console.log(`${vp.width}x${vp.height}: ignored implicit favicon.ico probe (${badResponses.join(", ")})`);
+    }
+    const realConsoleErrors = consoleErrors.filter(
+      (msg) => !(badResponses.length > 0 && nonFaviconBad.length === 0 && msg.includes("404 (Not Found)")),
+    );
+    if (realConsoleErrors.length > 0) {
+      failures.push(`${vp.width}x${vp.height}: console errors: ${realConsoleErrors.join(" | ")}`);
     }
     await page.close();
   }

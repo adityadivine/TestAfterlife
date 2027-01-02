@@ -1,14 +1,16 @@
 # PROGRESS.md
 
-- **Current Status:** Approaching 1.0 — security clean (0 npm advisories), Connected Mode & live JSON import wired, Playwright multi-viewport CI added.
-- **Latest Verified `main` Commit:** `db57a81` (PR #64)
+- **Current Status:** All core 1.0 engineering milestones shipped (security clean with 0 npm advisories, Connected Mode & live JSON import wired, Tree-sitter JS/TS AST discovery, Playwright multi-viewport CI, real-world self-archaeology evaluation).
+- **Latest Verified `main` Commit:** `bf9ccdd` (PR #66)
 - **Live Static Site:** https://adityadivine.github.io/TestAfterlife/
-- **Release Classification:** `BETA_WITH_LIMITATIONS` (live Docker isolation verified locally; optional local AI not exercised in core CI; Tree-sitter JS/TS & real-world OSS benchmarks remain post-beta 1.0 items)
+- **Release Classification:** `V1_READY_WITH_OPTIONAL_LOCAL_AI` (live Docker isolation verified locally; optional Ollama/FAISS/LangGraph stack remains opt-in and never auto-downloads models)
 
-## 1.0 Push (PRs #63–#65)
+## 1.0 Push (PRs #63–#67)
 - `#63` — Upgraded `zod` (v4), `react-router-dom` (v7), `vite` (v8.4.6), `vitest` (v5.1.2), `@vitejs/plugin-react`, `jsdom`, and `@testing-library/jest-dom` (`npm audit --audit-level=moderate`: **0 vulnerabilities**); polished `#/` mobile demo title wrapping.
 - `#64` — Wired Connected Mode (loopback only) on `#/settings` via `LocalEngineClient` (`listRepositories`, `getInvestigation`, in-memory Bearer token) and live v1 JSON bundle import on `#/library` with **Reset to demo**.
 - `#65` — Upgraded `scripts/verify_web_playwright.mjs` to fail on console errors/overflow across 3 viewports × 7 routes and added `.github/workflows/playwright.yml`.
+- `#66` — Replaced regex JS/TS adapter with real **Tree-sitter AST parsing** (`tree-sitter==0.27.0`, `tree-sitter-javascript==0.25.0`, `tree-sitter-typescript==0.23.2`, `js-treesitter-v2`); 65 Python tests passing.
+- `#67` — Added exact HTTP URL logging and implicit `/favicon.ico` handling in `scripts/verify_web_playwright.mjs`, plus reproducible real-repo evaluation (`benchmarks/run_self_archaeology.py` → `benchmarks/results-self-archaeology.json`).
 
 ## Product & UI Overhaul (PRs #44–#62)
 - `#44` — Enforced mandatory colour & anti-slop validator (`scripts/validate_colours.mjs`) in CI.
