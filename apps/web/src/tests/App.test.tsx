@@ -72,4 +72,17 @@ describe("TestAfterlife Product Experience", () => {
     expect(screen.getByRole("link", { name: "github.com/adityadivine" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send via Gmail" })).toBeInTheDocument();
   });
+
+  it("renders Connected Mode loopback form on Settings and rejects non-loopback URLs", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("link", { name: "Launch workspace" }));
+    fireEvent.click(screen.getByRole("link", { name: "Settings" }));
+    expect(screen.getByLabelText("Local engine connection form")).toBeInTheDocument();
+    const urlInput = screen.getByLabelText("Loopback engine URL");
+    fireEvent.change(urlInput, { target: { value: "https://example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Connect local engine" }));
+    expect(
+      await screen.findByText(/Refusing non-loopback local engine URL/i),
+    ).toBeInTheDocument();
+  });
 });

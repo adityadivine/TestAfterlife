@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { HashRouter, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
+import { LocalEngineClient } from "../lib/apiClient";
 import {
   SYNTHETIC_DEMO,
   type DemoInvestigation,
@@ -1626,17 +1627,55 @@ function RecommendationsPage({ demo }: { demo: DemoInvestigation }) {
   );
 }
 
-function LibraryPage({ demo }: { demo: DemoInvestigation }) {
+function LibraryPage({
+  demo,
+  sourceLabel,
+  onImportBundle,
+  onResetDemo,
+}: {
+  demo: DemoInvestigation;
+  sourceLabel: string;
+  onImportBundle: (bundle: DemoInvestigation, label: string) => void;
+  onResetDemo: () => void;
+}) {
   const [msg, setMsg] = useState("");
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text()) as { schema_version?: string; title?: string };
+      const parsed = JSON.parse(await file.text()) as Partial<DemoInvestigation> & {
+        schema_version?: string;
+      };
       if (parsed.schema_version !== "v1") {
         setMsg("Rejected: unsupported or missing schema_version (expected 'v1').");
         return;
       }
-      setMsg(`Validated v1 investigation artifact: ${parsed.title ?? file.name}`);
+      if (
+        parsed.repository &&
+        Array.isArray(parsed.revisions) &&
+        Array.isArray(parsed.graveyard) &&
+        Array.isArray(parsed.survivalRows) &&
+        Array.isArray(parsed.lineages) &&
+        Array.isArray(parsed.assertions)
+      ) {
+        onImportBundle(
+          {
+            id: parsed.id ?? `imported-${Date.now()}`,
+            title: parsed.title ?? file.name,
+            isSynthetic: Boolean(parsed.isSynthetic),
+            repository: parsed.repository,
+            revisions: parsed.revisions,
+            graveyard: parsed.graveyard,
+            lineages: parsed.lineages,
+            assertions: parsed.assertions,
+            survivalRows: parsed.survivalRows,
+            limitations: Array.isArray(parsed.limitations) ? parsed.limitations : [],
+          },
+          "Static mode · Imported bundle",
+        );
+        setMsg(`Loaded v1 investigation bundle into workspace: ${parsed.title ?? file.name}`);
+      } else {
+        setMsg(`Validated v1 investigation artifact: ${parsed.title ?? file.name}`);
+      }
     } catch {
       setMsg("Rejected: invalid JSON investigation artifact.");
     }
@@ -1654,28 +1693,33 @@ function LibraryPage({ demo }: { demo: DemoInvestigation }) {
     <div>
       <header className="ws-header">
         <h1 className="ws-title">Library</h1>
-        <p className="ws-subtitle">Export or validate portable versioned (v1) investigation artifacts.</p>
+        <p className="ws-subtitle">Export or import portable versioned (v1) investigation artifacts.</p>
       </header>
       <div className="data-table-wrap" style={{ marginBottom: "1.5rem" }}>
         <table className="data-table">
           <thead>
             <tr>
               <th>Investigation</th>
-              <th>Provenance</th>
+              <th>Source</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td style={{ fontWeight: 500 }}>{demo.title}</td>
-              <td className="meta-text">Synthetic demo</td>
+              <td className="meta-text">{sourceLabel}</td>
               <td>
                 <div className="actions-row">
                   <button type="button" className="btn-primary" onClick={handleExport}>Export v1 JSON</button>
                   <label className="btn-secondary">
-                    Validate import JSON
+                    Import v1 JSON
                     <input type="file" accept="application/json" style={{ display: "none" }} onChange={(e) => void handleFile(e.target.files?.[0])} />
                   </label>
+                  {!demo.isSynthetic && (
+                    <button type="button" className="btn-secondary" onClick={onResetDemo}>
+                      Reset to demo
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>
@@ -1771,25 +1815,112 @@ function DocsPage() {
   );
 }
 
-function SettingsPage({ theme, toggleTheme }: { theme: "light" | "dark"; toggleTheme: () => void }) {
+function SettingsPage({
+  theme,
+  toggleTheme,
+  connectedInfo,
+  onConnect,
+  onDisconnect,
+}: {
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+  connectedInfo: { url: string; version: string; mode: string; investigationCount: number } | null;
+  onConnect: (url: string, token: string) => Promise<void>;
+  onDisconnect: () => void;
+}) {
+  const [engineUrl, setEngineUrl] = useState("http://127.0.0.1:8000");
+  const [token, setToken] = useState("");
+  const [connStatus, setConnStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const handleConnect = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setConnStatus(null);
+    try {
+      await onConnect(engineUrl.trim(), token.trim());
+      setConnStatus("Connected to loopback local engine.");
+    } catch (err) {
+      setConnStatus(err instanceof Error ? err.message : "Failed to connect to local engine.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div>
       <header className="ws-header">
         <h1 className="ws-title">Settings</h1>
-        <p className="ws-subtitle">Appearance preference and local deterministic engine setup.</p>
+        <p className="ws-subtitle">Appearance preference and local loopback engine connection.</p>
       </header>
-      <div style={{ display: "grid", gap: "2rem", maxWidth: "680px" }}>
-        <section>
-          <h2 style={{ fontSize: "17px", fontWeight: 600, margin: "0 0 0.5rem" }}>Appearance</h2>
+      <div style={{ display: "grid", gap: "1.5rem", maxWidth: "720px" }}>
+        <section className="contact-card">
+          <h2 className="contact-card-title">Connected Mode (loopback only)</h2>
+          <p className="meta-text" style={{ margin: "0 0 1rem" }}>
+            Connect to a running local FastAPI engine. Session tokens stay strictly in memory and
+            non-loopback URLs are rejected.
+          </p>
+          {connectedInfo ? (
+            <div style={{ display: "grid", gap: "0.75rem" }}>
+              <ul className="spec-list">
+                <li><span className="meta-text">Engine URL</span><code className="mono">{connectedInfo.url}</code></li>
+                <li><span className="meta-text">Version</span><code className="mono">{connectedInfo.version}</code></li>
+                <li><span className="meta-text">Mode</span><span>{connectedInfo.mode}</span></li>
+                <li><span className="meta-text">Investigations</span><span>{connectedInfo.investigationCount}</span></li>
+              </ul>
+              <div>
+                <button type="button" className="btn-secondary" onClick={onDisconnect}>
+                  Disconnect (return to Static Mode)
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={(e) => void handleConnect(e)} style={{ display: "grid", gap: "0.85rem" }} aria-label="Local engine connection form">
+              <div className="form-field">
+                <label htmlFor="engine-url" className="form-label">Loopback engine URL</label>
+                <input
+                  id="engine-url"
+                  type="url"
+                  className="input mono"
+                  value={engineUrl}
+                  onChange={(e) => setEngineUrl(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="engine-token" className="form-label">Session Bearer token (in-memory only)</label>
+                <input
+                  id="engine-token"
+                  type="password"
+                  className="input mono"
+                  placeholder="Optional for health check; required for data"
+                  value={token}
+                  onChange={(e) => setToken(e.target.value)}
+                />
+              </div>
+              <div className="actions-row">
+                <button type="submit" className="btn-primary" disabled={busy}>
+                  {busy ? "Connecting..." : "Connect local engine"}
+                </button>
+              </div>
+              {connStatus && <p className="meta-text" style={{ margin: 0 }}>{connStatus}</p>}
+            </form>
+          )}
+        </section>
+        <section className="contact-card">
+          <h2 className="contact-card-title">Appearance</h2>
           <button type="button" className="btn-secondary" onClick={toggleTheme}>
             Theme: {theme === "light" ? "Light" : "Dark"}
           </button>
-          <p className="meta-text" style={{ marginTop: "0.5rem" }}>
+          <p className="meta-text" style={{ marginTop: "0.5rem", marginBottom: 0 }}>
             Press <code className="mono">Ctrl+B</code> (or <code className="mono">⌘+B</code>) anywhere to toggle.
           </p>
         </section>
-        <section>
-          <h2 style={{ fontSize: "17px", fontWeight: 600, margin: "0 0 0.5rem" }}>Local engine CLI</h2>
+        <section className="contact-card">
+          <div className="code-head">
+            <h2 className="contact-card-title" style={{ margin: 0 }}>Local engine CLI</h2>
+            <CopyButton text={"cd engine\nuv sync --extra dev\nuv run testafterlife doctor\nuv run testafterlife serve --port 8000"} />
+          </div>
           <pre>{`cd engine
 uv sync --extra dev
 uv run testafterlife doctor
@@ -1800,7 +1931,7 @@ uv run testafterlife serve --port 8000`}</pre>
   );
 }
 
-function WorkspaceShell({ demo }: { demo: DemoInvestigation }) {
+function WorkspaceShell({ demo, sourceLabel }: { demo: DemoInvestigation; sourceLabel: string }) {
   const cls = ({ isActive }: { isActive: boolean }) => `ws-nav-link${isActive ? " active" : ""}`;
   return (
     <div className="ws-shell">
@@ -1810,7 +1941,7 @@ function WorkspaceShell({ demo }: { demo: DemoInvestigation }) {
           <span className="mono" style={{ fontSize: "13px", fontWeight: 500 }}>{demo.repository.name}</span>
         </div>
         <div className="ws-topbar-right">
-          <span className="meta-text">Static mode · Synthetic demo</span>
+          <span className="meta-text">{sourceLabel}</span>
         </div>
       </div>
       <div className="ws-body">
@@ -1876,7 +2007,39 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [toggleTheme]);
 
-  const demo = SYNTHETIC_DEMO;
+  const [activeInvestigation, setActiveInvestigation] = useState<DemoInvestigation>(SYNTHETIC_DEMO);
+  const [sourceLabel, setSourceLabel] = useState("Static mode · Synthetic demo");
+  const [connectedInfo, setConnectedInfo] = useState<{
+    url: string;
+    version: string;
+    mode: string;
+    investigationCount: number;
+  } | null>(null);
+
+  const handleConnect = useCallback(async (url: string, token: string) => {
+    const client = new LocalEngineClient(url, token);
+    const health = await client.checkHealth();
+    let investigationCount = 0;
+    if (token) {
+      const invs = await client.listInvestigations();
+      investigationCount = invs.length;
+    }
+    setConnectedInfo({
+      url,
+      version: health.version,
+      mode: health.mode,
+      investigationCount,
+    });
+    setSourceLabel(`Connected · Local engine (${health.version})`);
+  }, []);
+
+  const handleDisconnect = useCallback(() => {
+    setConnectedInfo(null);
+    setActiveInvestigation(SYNTHETIC_DEMO);
+    setSourceLabel("Static mode · Synthetic demo");
+  }, []);
+
+  const demo = activeInvestigation;
 
   return (
     <HashRouter>
@@ -1886,7 +2049,7 @@ export function App() {
         <Route path="/" element={<LandingPage demo={demo} />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route element={<WorkspaceShell demo={demo} />}>
+        <Route element={<WorkspaceShell demo={demo} sourceLabel={sourceLabel} />}>
           <Route path="/overview" element={<OverviewPage demo={demo} />} />
           <Route path="/observatory" element={<ObservatoryPage demo={demo} />} />
           <Route path="/survival" element={<SurvivalMatrixPage demo={demo} />} />
@@ -1895,10 +2058,34 @@ export function App() {
           <Route path="/assertions" element={<AssertionsPage demo={demo} />} />
           <Route path="/resurrection" element={<ResurrectionLabPage demo={demo} />} />
           <Route path="/recommendations" element={<RecommendationsPage demo={demo} />} />
-          <Route path="/library" element={<LibraryPage demo={demo} />} />
+          <Route
+            path="/library"
+            element={
+              <LibraryPage
+                demo={demo}
+                sourceLabel={sourceLabel}
+                onImportBundle={(bundle, label) => {
+                  setActiveInvestigation(bundle);
+                  setSourceLabel(label);
+                }}
+                onResetDemo={handleDisconnect}
+              />
+            }
+          />
           <Route path="/ai" element={<AIWorkspacePage demo={demo} />} />
           <Route path="/docs" element={<DocsPage />} />
-          <Route path="/settings" element={<SettingsPage theme={theme} toggleTheme={toggleTheme} />} />
+          <Route
+            path="/settings"
+            element={
+              <SettingsPage
+                theme={theme}
+                toggleTheme={toggleTheme}
+                connectedInfo={connectedInfo}
+                onConnect={handleConnect}
+                onDisconnect={handleDisconnect}
+              />
+            }
+          />
         </Route>
         <Route path="*" element={<LandingPage demo={demo} />} />
       </Routes>

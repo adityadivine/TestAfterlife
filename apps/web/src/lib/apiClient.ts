@@ -64,4 +64,26 @@ export class LocalEngineClient {
     }
     return res.json() as Promise<unknown[]>;
   }
+
+  async listRepositories(): Promise<unknown[]> {
+    const res = await fetch(`${this.baseUrl}/repositories`, {
+      method: "GET",
+      headers: this.headers(),
+    });
+    if (!res.ok) {
+      throw new Error(`List repositories failed with HTTP ${res.status}`);
+    }
+    return res.json() as Promise<unknown[]>;
+  }
+
+  async getInvestigation(id: string): Promise<Record<string, unknown>> {
+    const res = await fetch(`${this.baseUrl}/investigations/${encodeURIComponent(id)}`, {
+      method: "GET",
+      headers: this.headers(),
+    });
+    if (!res.ok) {
+      throw new Error(`Get investigation failed with HTTP ${res.status}`);
+    }
+    return res.json() as Promise<Record<string, unknown>>;
+  }
 }
