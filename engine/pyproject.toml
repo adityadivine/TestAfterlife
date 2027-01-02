@@ -58,4 +58,5 @@ testpaths = ["tests"]
 addopts = "-q"
 filterwarnings = [
     "ignore:cannot collect test class 'TestEventType':pytest.PytestCollectionWarning",
+    "ignore:Using `httpx` with `starlette\\.testclient` is deprecated; install `httpx2` instead\\.",
 ]
