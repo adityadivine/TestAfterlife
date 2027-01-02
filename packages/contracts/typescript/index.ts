@@ -174,7 +174,7 @@ export const TestEventSchema = z.object({
   uncertainty: EpistemicClassSchema.default("DETERMINISTIC_FINDING"),
   signals: z.array(z.string()).default([]),
   evidence_ids: z.array(z.string()).default([]),
-  details: z.record(z.unknown()).default({}),
+  details: z.record(z.string(), z.unknown()).default({}),
 });
 
 export const EvidenceItemSchema = z.object({
