@@ -29,7 +29,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify routes and capture screenshots
         run: |
-          npx --prefix apps/web vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          (cd apps/web && npx vite preview --host 127.0.0.1 --port 4173 --strictPort) &
           PREVIEW_PID=$!
           trap "kill $PREVIEW_PID || true" EXIT
           for i in $(seq 1 30); do
