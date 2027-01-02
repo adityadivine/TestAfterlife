@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HashRouter, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { BrandMark } from "../components/BrandMark";
 import { LocalEngineClient } from "../lib/apiClient";
@@ -99,6 +99,35 @@ function ScrollToTop() {
     window.scrollTo(0, 0);
   }, [pathname]);
   return null;
+}
+
+function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(
+    () => typeof window === "undefined" || typeof IntersectionObserver === "undefined",
+  );
+
+  useEffect(() => {
+    if (visible || !ref.current) return;
+    const node = ref.current;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div ref={ref} className={`reveal${visible ? " is-visible" : ""}${className ? ` ${className}` : ""}`}>
+      {children}
+    </div>
+  );
 }
 
 function StatusLabel({ status }: { status: SurvivalCellStatus }) {
@@ -632,7 +661,7 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
                   </table>
                 </div>
               </div>
-              <aside className="ws-inspector">
+              <aside key={selectedRev} className="ws-inspector panel-swap">
                 <div style={{ fontWeight: 600, marginBottom: "0.5rem" }}>
                   Revision {selectedRev}
                 </div>
@@ -665,7 +694,7 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
             reconstructs the behavioural expectations your repository once enforced.
           </p>
 
-          <div className="editorial-row">
+          <Reveal className="editorial-row">
             <div>
               <h3>Recover deleted tests</h3>
               <p>
@@ -689,9 +718,9 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
               </div>
               <pre>{sampleTest.assertions.join("\n")}</pre>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="editorial-row">
+          <Reveal className="editorial-row">
             <div className="editorial-visual">
               <svg
                 role="img"
@@ -704,8 +733,8 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
                     <path d="M0 0L7 3.5L0 7Z" fill="var(--status-warn)" />
                   </marker>
                 </defs>
-                <path d="M168 64 C215 64, 225 32, 272 32" fill="none" stroke="var(--status-warn)" strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#mini-arrow)" />
-                <path d="M168 64 C215 64, 225 96, 272 96" fill="none" stroke="var(--status-warn)" strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#mini-arrow)" />
+                <path className="lineage-edge-ambiguous" d="M168 64 C215 64, 225 32, 272 32" fill="none" stroke="var(--status-warn)" strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#mini-arrow)" />
+                <path className="lineage-edge-ambiguous" d="M168 64 C215 64, 225 96, 272 96" fill="none" stroke="var(--status-warn)" strokeWidth="1.6" strokeDasharray="5 4" markerEnd="url(#mini-arrow)" />
                 <rect x="8" y="42" width="160" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" strokeWidth="1.2" />
                 <text x="88" y="61" textAnchor="middle" fill="var(--text)" fontSize="11.5" fontFamily="var(--mono)" fontWeight="600">v1.0:test_rounding</text>
                 <text x="88" y="77" textAnchor="middle" fill="var(--muted)" fontSize="10" fontFamily="var(--sans)">Origin</text>
@@ -726,7 +755,7 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
               </p>
               <NavLink to="/genealogy">Open Genealogy Explorer →</NavLink>
             </div>
-          </div>
+          </Reveal>
 
           <div className="editorial-row">
             <div>
@@ -1164,7 +1193,7 @@ function SurvivalMatrixPage({ demo }: { demo: DemoInvestigation }) {
           </table>
         </div>
 
-        <aside className="ws-inspector" aria-label="Cell Evidence Inspector">
+        <aside key={`${selected.lineageId}-${selected.rev}`} className="ws-inspector panel-swap" aria-label="Cell Evidence Inspector">
           <div className="meta-text" style={{ marginBottom: "0.25rem" }}>
             Evidence inspector
           </div>
@@ -1294,7 +1323,7 @@ function GraveyardPage({ demo }: { demo: DemoInvestigation }) {
           const filePath = parts.length > 1 ? parts[0] : null;
           const shortName = parts.length > 1 ? parts.slice(1).join("::") : active.name;
           return (
-          <aside className="ws-inspector">
+          <aside key={active.id} className="ws-inspector panel-swap">
             <div className="meta-text" style={{ marginBottom: "0.25rem" }}>
               Deleted test details
             </div>
@@ -1386,6 +1415,7 @@ function GenealogyPage({ demo }: { demo: DemoInvestigation }) {
                   return (
                     <g key={i}>
                       <path
+                        className={e.ambiguous ? "lineage-edge-ambiguous" : undefined}
                         d={pathD}
                         fill="none"
                         stroke={e.ambiguous ? "var(--status-warn)" : "var(--status-pass)"}
@@ -1932,6 +1962,7 @@ uv run testafterlife serve --port 8000`}</pre>
 }
 
 function WorkspaceShell({ demo, sourceLabel }: { demo: DemoInvestigation; sourceLabel: string }) {
+  const { pathname } = useLocation();
   const cls = ({ isActive }: { isActive: boolean }) => `ws-nav-link${isActive ? " active" : ""}`;
   return (
     <div className="ws-shell">
@@ -1969,7 +2000,9 @@ function WorkspaceShell({ demo, sourceLabel }: { demo: DemoInvestigation; source
           </nav>
         </aside>
         <main className="ws-main">
-          <Outlet />
+          <div key={pathname} className="route-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
