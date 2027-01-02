@@ -560,8 +560,16 @@ function LandingPage({ demo }: { demo: DemoInvestigation }) {
               }}
             >
               <div>
-                <div style={{ fontWeight: 600, fontSize: "15px", overflowWrap: "anywhere" }}>
-                  Interactive demonstration: <code className="mono">{sampleTest.name}</code>
+                <div style={{ fontWeight: 600, fontSize: "15px" }}>
+                  Interactive demonstration:{" "}
+                  <code className="mono" style={{ display: "inline-block" }}>
+                    {sampleTest.name.split("::")[0]}
+                  </code>
+                  {sampleTest.name.includes("::") && (
+                    <code className="mono" style={{ display: "inline-block" }}>
+                      ::{sampleTest.name.split("::").slice(1).join("::")}
+                    </code>
+                  )}
                 </div>
                 <div className="meta-text">
                   Synthetic demo dataset · Select a revision to inspect its recorded outcome and
