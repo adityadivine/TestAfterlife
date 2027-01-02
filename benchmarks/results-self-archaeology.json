@@ -1,0 +1,16 @@
+{
+  "repository": "adityadivine/TestAfterlife",
+  "dataset_type": "real_local_repository_self_evaluation",
+  "scope": "first_parent",
+  "commits_scanned": 40,
+  "truncated": true,
+  "python_test_files": 21,
+  "python_tests_discovered": 65,
+  "js_ts_test_files": 2,
+  "js_ts_tests_discovered": 9,
+  "js_ts_parser": "js-treesitter-v2",
+  "elapsed_ms": 357.19,
+  "limitations": [
+    "History traversal reached max_commits=40 budget."
+  ]
+}
